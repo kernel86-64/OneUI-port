@@ -1,0 +1,25 @@
+# Inputs, build outputs, temporary worktrees, and logs
+inputs/
+out/
+work/
+reports/
+tools/
+pixel-oneui9-port-kit/
+*.img
+*.zip
+*.tar
+*.tar.md5
+*.bin
+*.apk
+*.jar
+*.dex
+*.odex
+*.vdex
+*.art
+*.jks
+*.pk8
+*.pem
+*.log
+__pycache__/
+*.pyc
+.DS_Store

@@ -1,0 +1,84 @@
+
+# Raven: Samsung OEM UIDs (5004..6011, incl. oem_5009 SCPM priv-app) for enforcing zygote64
+user=oem_5004 isPrivApp=true minTargetSdkVersion=37 seinfo=platform domain=priv_app type=privapp_data_file levelFrom=user
+user=oem_5004 isPrivApp=true seinfo=platform domain=priv_app_36 type=privapp_data_file levelFrom=user
+user=oem_5004 isPrivApp=true domain=priv_app_36 type=privapp_data_file levelFrom=user
+user=oem_5004 minTargetSdkVersion=37 seinfo=platform domain=platform_app type=app_data_file levelFrom=user
+user=oem_5004 seinfo=platform domain=platform_app_36 type=app_data_file levelFrom=user
+user=oem_5004 domain=platform_app_36 type=app_data_file levelFrom=user
+user=oem_5006 isPrivApp=true minTargetSdkVersion=37 seinfo=platform domain=priv_app type=privapp_data_file levelFrom=user
+user=oem_5006 isPrivApp=true seinfo=platform domain=priv_app_36 type=privapp_data_file levelFrom=user
+user=oem_5006 isPrivApp=true domain=priv_app_36 type=privapp_data_file levelFrom=user
+user=oem_5006 minTargetSdkVersion=37 seinfo=platform domain=platform_app type=app_data_file levelFrom=user
+user=oem_5006 seinfo=platform domain=platform_app_36 type=app_data_file levelFrom=user
+user=oem_5006 domain=platform_app_36 type=app_data_file levelFrom=user
+user=oem_5009 isPrivApp=true minTargetSdkVersion=37 seinfo=platform domain=priv_app type=privapp_data_file levelFrom=user
+user=oem_5009 isPrivApp=true seinfo=platform domain=priv_app_36 type=privapp_data_file levelFrom=user
+user=oem_5009 isPrivApp=true domain=priv_app_36 type=privapp_data_file levelFrom=user
+user=oem_5009 minTargetSdkVersion=37 seinfo=platform domain=platform_app type=app_data_file levelFrom=user
+user=oem_5009 seinfo=platform domain=platform_app_36 type=app_data_file levelFrom=user
+user=oem_5009 domain=platform_app_36 type=app_data_file levelFrom=user
+user=oem_5017 isPrivApp=true minTargetSdkVersion=37 seinfo=platform domain=priv_app type=privapp_data_file levelFrom=user
+user=oem_5017 isPrivApp=true seinfo=platform domain=priv_app_36 type=privapp_data_file levelFrom=user
+user=oem_5017 isPrivApp=true domain=priv_app_36 type=privapp_data_file levelFrom=user
+user=oem_5017 minTargetSdkVersion=37 seinfo=platform domain=platform_app type=app_data_file levelFrom=user
+user=oem_5017 seinfo=platform domain=platform_app_36 type=app_data_file levelFrom=user
+user=oem_5017 domain=platform_app_36 type=app_data_file levelFrom=user
+user=oem_5022 isPrivApp=true minTargetSdkVersion=37 seinfo=platform domain=priv_app type=privapp_data_file levelFrom=user
+user=oem_5022 isPrivApp=true seinfo=platform domain=priv_app_36 type=privapp_data_file levelFrom=user
+user=oem_5022 isPrivApp=true domain=priv_app_36 type=privapp_data_file levelFrom=user
+user=oem_5022 minTargetSdkVersion=37 seinfo=platform domain=platform_app type=app_data_file levelFrom=user
+user=oem_5022 seinfo=platform domain=platform_app_36 type=app_data_file levelFrom=user
+user=oem_5022 domain=platform_app_36 type=app_data_file levelFrom=user
+user=oem_5023 isPrivApp=true minTargetSdkVersion=37 seinfo=platform domain=priv_app type=privapp_data_file levelFrom=user
+user=oem_5023 isPrivApp=true seinfo=platform domain=priv_app_36 type=privapp_data_file levelFrom=user
+user=oem_5023 isPrivApp=true domain=priv_app_36 type=privapp_data_file levelFrom=user
+user=oem_5023 minTargetSdkVersion=37 seinfo=platform domain=platform_app type=app_data_file levelFrom=user
+user=oem_5023 seinfo=platform domain=platform_app_36 type=app_data_file levelFrom=user
+user=oem_5023 domain=platform_app_36 type=app_data_file levelFrom=user
+user=oem_5025 isPrivApp=true minTargetSdkVersion=37 seinfo=platform domain=priv_app type=privapp_data_file levelFrom=user
+user=oem_5025 isPrivApp=true seinfo=platform domain=priv_app_36 type=privapp_data_file levelFrom=user
+user=oem_5025 isPrivApp=true domain=priv_app_36 type=privapp_data_file levelFrom=user
+user=oem_5025 minTargetSdkVersion=37 seinfo=platform domain=platform_app type=app_data_file levelFrom=user
+user=oem_5025 seinfo=platform domain=platform_app_36 type=app_data_file levelFrom=user
+user=oem_5025 domain=platform_app_36 type=app_data_file levelFrom=user
+user=oem_5250 isPrivApp=true minTargetSdkVersion=37 seinfo=platform domain=priv_app type=privapp_data_file levelFrom=user
+user=oem_5250 isPrivApp=true seinfo=platform domain=priv_app_36 type=privapp_data_file levelFrom=user
+user=oem_5250 isPrivApp=true domain=priv_app_36 type=privapp_data_file levelFrom=user
+user=oem_5250 minTargetSdkVersion=37 seinfo=platform domain=platform_app type=app_data_file levelFrom=user
+user=oem_5250 seinfo=platform domain=platform_app_36 type=app_data_file levelFrom=user
+user=oem_5250 domain=platform_app_36 type=app_data_file levelFrom=user
+user=oem_5278 isPrivApp=true minTargetSdkVersion=37 seinfo=platform domain=priv_app type=privapp_data_file levelFrom=user
+user=oem_5278 isPrivApp=true seinfo=platform domain=priv_app_36 type=privapp_data_file levelFrom=user
+user=oem_5278 isPrivApp=true domain=priv_app_36 type=privapp_data_file levelFrom=user
+user=oem_5278 minTargetSdkVersion=37 seinfo=platform domain=platform_app type=app_data_file levelFrom=user
+user=oem_5278 seinfo=platform domain=platform_app_36 type=app_data_file levelFrom=user
+user=oem_5278 domain=platform_app_36 type=app_data_file levelFrom=user
+user=oem_5279 isPrivApp=true minTargetSdkVersion=37 seinfo=platform domain=priv_app type=privapp_data_file levelFrom=user
+user=oem_5279 isPrivApp=true seinfo=platform domain=priv_app_36 type=privapp_data_file levelFrom=user
+user=oem_5279 isPrivApp=true domain=priv_app_36 type=privapp_data_file levelFrom=user
+user=oem_5279 minTargetSdkVersion=37 seinfo=platform domain=platform_app type=app_data_file levelFrom=user
+user=oem_5279 seinfo=platform domain=platform_app_36 type=app_data_file levelFrom=user
+user=oem_5279 domain=platform_app_36 type=app_data_file levelFrom=user
+user=oem_5554 isPrivApp=true minTargetSdkVersion=37 seinfo=platform domain=priv_app type=privapp_data_file levelFrom=user
+user=oem_5554 isPrivApp=true seinfo=platform domain=priv_app_36 type=privapp_data_file levelFrom=user
+user=oem_5554 isPrivApp=true domain=priv_app_36 type=privapp_data_file levelFrom=user
+user=oem_5554 minTargetSdkVersion=37 seinfo=platform domain=platform_app type=app_data_file levelFrom=user
+user=oem_5554 seinfo=platform domain=platform_app_36 type=app_data_file levelFrom=user
+user=oem_5554 domain=platform_app_36 type=app_data_file levelFrom=user
+user=oem_5959 isPrivApp=true minTargetSdkVersion=37 seinfo=platform domain=priv_app type=privapp_data_file levelFrom=user
+user=oem_5959 isPrivApp=true seinfo=platform domain=priv_app_36 type=privapp_data_file levelFrom=user
+user=oem_5959 isPrivApp=true domain=priv_app_36 type=privapp_data_file levelFrom=user
+user=oem_5959 minTargetSdkVersion=37 seinfo=platform domain=platform_app type=app_data_file levelFrom=user
+user=oem_5959 seinfo=platform domain=platform_app_36 type=app_data_file levelFrom=user
+user=oem_5959 domain=platform_app_36 type=app_data_file levelFrom=user
+user=oem_6011 isPrivApp=true minTargetSdkVersion=37 seinfo=platform domain=priv_app type=privapp_data_file levelFrom=user
+user=oem_6011 isPrivApp=true seinfo=platform domain=priv_app_36 type=privapp_data_file levelFrom=user
+user=oem_6011 isPrivApp=true domain=priv_app_36 type=privapp_data_file levelFrom=user
+user=oem_6011 minTargetSdkVersion=37 seinfo=platform domain=platform_app type=app_data_file levelFrom=user
+user=oem_6011 seinfo=platform domain=platform_app_36 type=app_data_file levelFrom=user
+user=oem_6011 domain=platform_app_36 type=app_data_file levelFrom=user
+
+# Raven: stock Pixel ShannonIms native domain (vendor_ims_app)
+user=_app isPrivApp=true name=com.shannon.imsservice domain=vendor_ims_app type=privapp_data_file levelFrom=user
+user=_app isPrivApp=true name=com.shannon.imsservice:remote domain=vendor_ims_app type=privapp_data_file levelFrom=user

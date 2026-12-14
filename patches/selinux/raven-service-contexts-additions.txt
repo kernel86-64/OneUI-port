@@ -1,0 +1,3 @@
+
+# Raven: map IEdgeTpuAppService to edgetpu_app_service so Pixel Camera connects instantly in enforcing
+com.google.edgetpu.IEdgeTpuAppService/default u:object_r:edgetpu_app_service:s0

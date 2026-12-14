@@ -1,0 +1,276 @@
+{
+  "device": "raven",
+  "model": "Google Pixel 6 Pro",
+  "soc": "gs101",
+  "status": "initial measured inventory; not a flash manifest",
+  "evidence": "reports/raven-inventory-20261212",
+  "installed_os": {
+    "name": "LineageOS",
+    "version": "24.0-20261130-NIGHTLY-raven",
+    "fingerprint_is_not_proof_of_stock": true,
+    "build_id": "CP2A.260605.016",
+    "system_security_patch": "2026-11-01",
+    "vendor_security_patch": "2026-10-05"
+  },
+  "partitions": {
+    "super_bytes": 8531214336,
+    "dynamic_group_max_bytes": 8527020032,
+    "dynamic_group": "google_dynamic_partitions",
+    "metadata_size": 65536,
+    "metadata_slots": 3,
+    "virtual_ab": true,
+    "active_slot_at_collection": "a",
+    "boot_bytes": 67108864,
+    "vendor_boot_bytes": 67108864,
+    "dtbo_bytes": 16777216,
+    "vbmeta_partition_bytes": 65536,
+    "slot_b_bootable_at_collection": false
+  },
+  "display": {
+    "native_pixels": [
+      1440,
+      3120
+    ],
+    "alternate_pixels": [
+      1080,
+      2340
+    ],
+    "density_dpi": 560,
+    "reported_physical_mode_hz": [
+      60,
+      120
+    ],
+    "udfps_geometry": {
+      "native_x": 720,
+      "native_y": 2361,
+      "native_radius": 142,
+      "sensor_type": "under_display_optical",
+      "native_resolution": [
+        1440,
+        3120
+      ]
+    },
+    "udfps_geometry_status": "Read from actual AIDL HAL; scaling for other display modes and physical authentication remain untested"
+  },
+  "cpu_policies": {
+    "policy0": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "policy4": [
+      4,
+      5
+    ],
+    "policy6": [
+      6,
+      7
+    ]
+  },
+  "hardware": {
+    "fingerprint_service": "android.hardware.biometrics.fingerprint-service.goodix",
+    "vibrator_service": "android.hardware.vibrator-service.cs40l25",
+    "backlight": "/sys/class/backlight/panel0-backlight",
+    "mif": "/sys/class/devfreq/17000010.devfreq_mif",
+    "vendor_sepolicy_version": "202604",
+    "gpu": "/sys/devices/platform/1c500000.mali",
+    "gpu_available_khz": [
+      151000,
+      202000,
+      251000,
+      302000,
+      351000,
+      400000,
+      471000,
+      510000,
+      572000,
+      701000,
+      762000,
+      848000
+    ]
+  },
+  "input": {
+    "physical_touchscreen": "defective; ghost touches and inaccurate response",
+    "interactive_testing": [
+      "scrcpy",
+      "USB-OTG mouse"
+    ],
+    "disable_touchscreen_automatically": true,
+    "touch_disable_scope": "Host ADB test sessions only; kernel inhibited flag resets on reboot",
+    "touch_control_script": "scripts/raven_touch.py",
+    "touch_control_name": "sec_touchscreen",
+    "touch_control_attribute": "inhibited"
+  },
+  "donor": {
+    "target_oneui": "9.5 beta",
+    "candidate_model": "SM-S947B",
+    "candidate_beta_build": "S947BXXU6ZZKN",
+    "required_ota_base": "S947BXXS6BZK1",
+    "status": "All four beta images reconstructed and verified against OTA source and target hashes",
+    "verified_framework_sdk_full": "37.2",
+    "oneui_property": "90500",
+    "sep_property": "180500",
+    "images": "inputs/samsung/S947BXXU6ZZKN",
+    "qpr": 2
+  },
+  "ready_to_flash": false,
+  "sensors": {
+    "binned_brightness": 131077,
+    "wake_up_proximity": 8,
+    "single_touch": 131083,
+    "auto_brightness": 131088,
+    "status": "reported by currently installed sensorservice; physical behavior untested"
+  },
+  "stock_factory": {
+    "build": "CP3A.261005.002.A1",
+    "archive": "inputs/google/raven-cp3a.261005.002.a1-factory-2b76c8d1.zip",
+    "archive_sha256": "2b76c8d13964ade5f55600dcae65bfeefd1c8fe27669e38fb7bbbd1c7f37990b",
+    "archive_verified": true,
+    "images_extracted": true,
+    "images": "inputs/google/raven-CP3A.261005.002.A1",
+    "sdk_full": "37.1",
+    "qpr": 1
+  },
+  "offline_checks": {
+    "selinux_compilation": {
+      "passed": true,
+      "neverallow_checked": false,
+      "report": "reports/compatibility-repacked-raven/compatibility.json"
+    },
+    "vintf": {
+      "passed": true,
+      "report": "reports/compatibility-repacked-raven/compatibility.json",
+      "scope": "Partition metadata only; excludes APEX manifests and kernel requirements"
+    },
+    "boot_tested": false,
+    "rebuilt_kernel_mount_smoke": {
+      "passed": true,
+      "report": "reports/qemu-raven-lzma-vintf/qemu-userspace.json",
+      "android_framework_started": false
+    },
+    "genuine_init_vm": {
+      "report": "reports/qemu-raven-lzma-init-full-classpath/qemu-userspace.json",
+      "second_stage": true,
+      "coldboot": true,
+      "generated_linkerconfig": true,
+      "derived_classpath": true,
+      "probe_java_main": true,
+      "android_servers_jni_load": true,
+      "repeated_android_runtime_system_load": false,
+      "probe_service_exit_zero": false,
+      "vm_selinux": "permissive",
+      "system_server_started": false,
+      "oneui_boot_tested": false
+    },
+    "zygote_systemserver_vm": {
+      "report": "reports/qemu-raven-zygote-bootstrap-v1/qemu-userspace.json",
+      "genuine_apexd_activated_packages": 52,
+      "zygote_observed": true,
+      "systemserver_main_observed": true,
+      "boundary": "Waiting for omitted SurfaceFlingerAIDL; operator stopped VM",
+      "framework_jars": "Original donor, not patched services.jar",
+      "physical_boot_tested": false
+    },
+    "udfps_v2_mount_smoke": {
+      "report": "reports/qemu-raven-udfps-v2-mount/qemu-userspace.json",
+      "all_four_partitions_mounted": true,
+      "toybox_exit_zero": true,
+      "physical_boot_tested": false
+    },
+    "final_image_vm": {
+      "report": "reports/raven-boot-profile-build-v2/vm/qemu-userspace.json",
+      "real_permissive_after_policy_load": true,
+      "activated_apex_packages": 52,
+      "zygote_observed": true,
+      "systemserver_main_observed": true,
+      "boundary": "Deliberately omitted SurfaceFlingerAIDL in VM only; operator SIGTERM",
+      "physical_boot_tested": false
+    }
+  },
+  "compression": {
+    "system": "lzma C65536",
+    "product": "lzma C65536",
+    "system_ext": "lz4hc C16384",
+    "donor_apps_removed": [],
+    "baseline_group_headroom_bytes": 677380096,
+    "budget_report": "reports/lzma-baseline-budget.json",
+    "fallback": "Only after poor physical LZMA performance: LZ4HC + debloat",
+    "current_group_headroom_bytes": 532676608
+  },
+  "preparation_artifacts": {
+    "vendor_boot": "out/boot/raven-vendor_boot-erofs.img",
+    "services_core": "out/framework/raven-services-core/services.jar",
+    "services_core_installed_in_image": false,
+    "complete_fingerprint_integration": false,
+    "vendor_compat": "out/vendor/raven-compat-v1.img",
+    "services_fod": "out/framework/raven-services-fod-v1/services.jar",
+    "services_udfps_v2": "out/framework/raven-services-udfps-v2/services.jar",
+    "system_fod_v1": "out/repacked/system-raven-fod-v1.img",
+    "product_abi_v1": "out/repacked/product-raven-abi-v1.img",
+    "services_udfps_v2_installed_in_image": true,
+    "permissive_init": "out/patches/raven-init-permissive-v1/overlay/system/bin/init",
+    "vendor_boot_permissive": "out/boot/raven-vendor_boot-permissive-v1.img",
+    "system_udfps_v2": "out/repacked/system-raven-udfps-v2.img",
+    "boot_profile_stage": "out/stage/raven-boot-profile-v2",
+    "boot_profile_build_report": "reports/raven-boot-profile-build-v2",
+    "boot_profile_build_complete": true,
+    "first_attempt_bundle": "out/firstboot-raven-v1",
+    "super_image": "out/firstboot-raven-v1/super.img",
+    "super_sha256": "fc173451b0bcff4f32992885303e09ed15a039e3bbcd6543efffb176ae26dafa",
+    "super_report": "reports/raven-firstboot-super-v1.json"
+  },
+  "build_host_io": {
+    "device": "/dev/sda",
+    "read_bytes_per_second": 80000000,
+    "write_bytes_per_second": 70000000,
+    "enforcement": "systemd user cgroup io.max on each job and shared ravenbuild.slice; both verified before exec",
+    "large_jobs_serial": true,
+    "alternate_ntfs_disks_allowed": false,
+    "first_incremental_copy_failed_eio": true,
+    "retry_reflink": true,
+    "aggregate_read_bytes_per_second": 80000000,
+    "aggregate_write_bytes_per_second": 70000000
+  },
+  "selinux_plan": {
+    "first_device_boot": "permissive",
+    "subsequent_goal": "enforcing after policy fixes based on actual AVC logs",
+    "require_actual_kernel_mode": true,
+    "fake_getenforce": false,
+    "implemented_in_candidate": true,
+    "staged_init_and_vendor_boot": true,
+    "actual_permissive_vm_verified": true,
+    "vm_report": "reports/qemu-raven-init-permissive-static-v1/selinux-observer.json"
+  },
+  "ready_for_first_attempt_review": true,
+  "flash_authorization": "Explicit full flash and userdata-erasure consent received",
+  "physical_first_attempt": {
+    "status": "setup_quickstart_after_terms_confirmed",
+    "quickstart_screen": "reports/setup-after-terms-v1/pairing-v4.png",
+    "report": "reports/phone-first-attempt-v1",
+    "slot": "a",
+    "serial": "1C211FDEE0028R",
+    "userdata_erasure_authorized": true,
+    "diagnostic_vendor_boot": "out/boot/raven-recovery-adb-v3.img",
+    "diagnostic_report": "reports/phone-first-attempt-v1/watchdog-v5",
+    "ramdump_enabled": true,
+    "ramdump_encryption": false,
+    "ramdump_compression": false,
+    "ramdump_mode": "USB",
+    "normal_boot_selinux_permissive_observed": true,
+    "system_image": "out/repacked/system-raven-keystore-v1.img",
+    "latest_flash_report": "reports/phone-first-attempt-v1/bootstrap-live-v3",
+    "latest_userdata_erased": false,
+    "vendor_image": "out/vendor/raven-bootstrap-v4.img",
+    "boot_completed_observed": true,
+    "display_density_fixed": true,
+    "current_display_resolution": [
+      1080,
+      2340
+    ],
+    "current_display_density_dpi": 420,
+    "bootanimation_observed": true,
+    "digital_key_disabled_user": true,
+    "digital_key_disable_authorized": true
+  }
+}

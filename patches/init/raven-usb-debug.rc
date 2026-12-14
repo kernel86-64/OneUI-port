@@ -1,0 +1,12 @@
+# raven USB ADB + Gadget HAL (sys.usb.configfs=2 from vendor init.gs101.usb.rc)
+on early-init
+    mkdir /dev/raven-adb-local 0700 root root
+    setprop service.adb.listen_addrs localfilesystem:/dev/raven-adb-local/adbd
+    setprop service.adb.tcp.port -1
+    setprop persist.adb.tcp.port -1
+    setprop service.adb.root 1
+
+on property:apexd.status=ready
+    setprop sys.usb.controller 11110000.dwc3
+    setprop sys.usb.config adb
+    start adbd

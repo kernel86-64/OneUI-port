@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<config>
+    <allowed-system-preload package="com.shannon.imsservice" />
+    <allow-ignore-location-settings package="com.shannon.imsservice" attributionTag="*" />
+</config>

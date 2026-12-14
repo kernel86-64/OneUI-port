@@ -1,0 +1,11 @@
+# Raven: auto-bind stock Pixel ShannonIms on slot 0 and keep Google Euicc active on boot
+service raven_ims_setup /system/bin/sh -c "/system/bin/cmd phone ims set-ims-service -s 0 -c -f 1 com.shannon.imsservice; /system/bin/cmd phone ims set-ims-service -s 0 -c -f 0 com.shannon.imsservice; /system/bin/cmd phone ims enable -s 0; /system/bin/pm disable com.samsung.euicc/.service.EuiccServiceImpl"
+    user root
+    group root
+    seclabel u:r:su:s0
+    oneshot
+    disabled
+
+on property:sys.boot_completed=1
+    setprop persist.dbg.volte_avail_ovr0 1
+    start raven_ims_setup
