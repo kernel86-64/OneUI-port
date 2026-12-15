@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<config>
+    <allowed-system-preload package="com.google.android.GoogleCamera" />
+    <allowed-system-preload package="com.google.android.apps.camera.services" />
+    <feature name="com.google.android.feature.GOOGLE_EXPERIENCE" />
+    <feature name="com.google.android.feature.PIXEL_2021_EXPERIENCE" />
+</config>
