@@ -1,41 +1,41 @@
 # One UI 9.5 Beta Port for Google Pixel 6 Pro (`raven`)
 
-Порт **Samsung One UI 9.5 beta** (донор: Galaxy S26 `SM-S947B`, сборка `S947BXXU6ZZKN`, Android 17 QPR2 / SDK 37.2) поверх стокового железа/вендора/ядра **Google Pixel 6 Pro (`raven`)** (`CP3A.261005.002.A1`, Android 17 QPR1 / SDK 37.1) в реальном **SELinux Enforcing (`enforce=1`)**.
+Port of **Samsung One UI 9.5 beta** (donor: Galaxy S26 `SM-S947B`, build `S947BXXU6ZZKN`, Android 17 QPR2 / SDK 37.2) on top of stock **Google Pixel 6 Pro (`raven`)** hardware/vendor/kernel (`CP3A.261005.002.A1`, Android 17 QPR1 / SDK 37.1) running in real **SELinux Enforcing (`enforce=1`)**.
 
-Построено с опорой на инструментарий [`pixel-oneui9-port-kit`](https://github.com/Theimposter65/pixel-oneui9-port-kit) (базовая ревизия `1fac181751c9d4cbb7c41a322b2f424b8cd88b86`), адаптировано и верифицировано на физическом Pixel 6 Pro (`raven`).
+Built using [`pixel-oneui9-port-kit`](https://github.com/Theimposter65/pixel-oneui9-port-kit) (baseline commit `1fac181751c9d4cbb7c41a322b2f424b8cd88b86`), adapted and verified on a physical Pixel 6 Pro (`raven`).
 
-## Статус (проверено на физическом Pixel 6 Pro)
+## Status (Verified on Physical Pixel 6 Pro)
 
-| Подсистема | Статус | Примечание |
+| Subsystem | Status | Notes |
 |---|---|---|
-| Загрузка + SELinux | **Работает** | Реальный **SELinux Enforcing (`enforce=1`)**, 100% стоковый Samsung `init`, 0 крашей, старт ~45–54 с |
-| Дисплей | **Работает** | 120 Гц, нативное переключение `1440×3120 (560 dpi)` ↔ `1080×2340 (420 dpi)` из Настроек, автояркость |
-| AOD / DOZE | **Работает** | LTPO Low-Power `LP: 1440x3120@10`, выход в `On@120` без чёрного экрана |
-| Tap to Wake | **Работает** | `pixel_tap_to_wake` + `Proximity Gated Single Tap Gesture` в SELinux Enforcing |
-| Goodix UDFPS | **Работает** | Регистрация и разблокировка, фикс тёмного локскрина (`LOCAL_HBM=1`, без `FP Maskview`) |
-| Связь (Модем / pSIM) | **Работает** | Регистрация в сети, LTE, мобильные данные, входящие/исходящие звонки |
-| VoLTE / IMS (`ShannonIms`) | **Подготовлено** | Родной Pixel `ShannonIms.apk` в нативном домене `vendor_ims_app`, автопривязка на слот 0 при загрузке (зависит от поддержки VoLTE оператором/SIM) |
-| eSIM (`DSDS`) | **Работает** | `persist.radio.multisim.config=dsds`, родной `com.google.android.euicc` (`result=0, slotId=1`), `SimCardMgrActivity` не падает |
-| Wi-Fi & Hotspot | **Работает** | 2.4 / 5 ГГц, SoftAP (`wlan2`) одновременно со STA (`wlan0`) |
-| Bluetooth | **Работает** | A2DP (музыка) и HFP (звонки через гарнитуру) |
-| Звук и вибрация | **Работает** | Динамики, стерео-микрофоны (`bottom` + `back`), CS40L25 тактильный отклик и рингтоны без крашей |
-| Камера + EdgeTPU | **Работает** | Pixel Camera: фото, 60 fps видео, холодный старт ~1.1 с, нативный DarwiNN TFLite EdgeTPU |
-| NFC (`ST21NFC`) | **Работает** | `RavenNfcOverlay` (отключает ожидание `SecNfc`), подтверждено чтение ISO-DEP карты в Enforcing |
-| GPS (`GNSS`) | **Готово** | Все 4 демона Broadcom BCM4776 (`lhd`, `gpsd`, `scd`, `hal_gnss`), L1+L5 |
-| USB / MTP | **Работает** | `sys.usb.configfs=2` (USB Gadget HAL), MTP + ADB из коробки |
-| `SSRM Warning` | **Исправлено** | Скрыт в `WindowManagerService.relayoutWindow` (`View.GONE`, `alpha=0`, `dimAmount=0`), `SDHMS` стабилен, родная термозащита Pixel сохранена |
-| Recovery | **Работает** | Гибридный `vendor_boot` v4: стоковые `CP3A` `first_stage_ramdisk`/DTB/DLKM + **LineageOS 24.0 Recovery** |
-| Google Play / GMS | **Работает** | Вход в аккаунт и установка приложений |
+| Boot & SELinux | **Working** | Real **SELinux Enforcing (`enforce=1`)**, 100% stock unpatched Samsung `init`, 0 crashes, ~45–54 s boot |
+| Display | **Working** | 120 Hz, native `1440×3120 (560 dpi)` ↔ `1080×2340 (420 dpi)` switching from Settings UI, auto-brightness |
+| AOD / DOZE | **Working** | LTPO Low-Power `LP: 1440x3120@10`, clean wake to `On@120` with no black screen |
+| Tap to Wake | **Working** | `pixel_tap_to_wake` + `Proximity Gated Single Tap Gesture` under SELinux Enforcing |
+| Goodix UDFPS | **Working** | Enrollment and unlock, dark lockscreen fixed (`LOCAL_HBM=1`, no `FP Maskview`) |
+| Cellular (Modem / pSIM) | **Working** | Network registration, LTE, mobile data, incoming/outgoing voice calls |
+| VoLTE / IMS (`ShannonIms`) | **Prepared** | Stock Pixel `ShannonIms.apk` running in native `vendor_ims_app` domain, auto-bound to slot 0 on boot (requires carrier/SIM VoLTE support) |
+| eSIM (`DSDS`) | **Working** | `persist.radio.multisim.config=dsds`, stock `com.google.android.euicc` (`result=0, slotId=1`), `SimCardMgrActivity` opens cleanly |
+| Wi-Fi & Hotspot | **Working** | 2.4 / 5 GHz, SoftAP (`wlan2`) concurrent with STA (`wlan0`) |
+| Bluetooth | **Working** | A2DP (media playback) and HFP (headset voice calls) |
+| Audio & Haptics | **Working** | Speakers, stereo mics (`bottom` + `back`), CS40L25 haptics & ringtones without crashes |
+| Camera & EdgeTPU | **Working** | Pixel Camera: photo, 60 fps video, ~1.1 s cold start, native DarwiNN TFLite EdgeTPU |
+| NFC (`ST21NFC`) | **Working** | `RavenNfcOverlay` (disables `SecNfc` wait), ISO-DEP card read verified under Enforcing |
+| GPS (`GNSS`) | **Ready** | All 4 Broadcom BCM4776 daemons (`lhd`, `gpsd`, `scd`, `hal_gnss`) active, dual-band L1+L5 |
+| USB / MTP | **Working** | `sys.usb.configfs=2` (USB Gadget HAL), MTP + ADB out of the box |
+| `SSRM Warning` | **Fixed** | Suppressed in `WindowManagerService.relayoutWindow` (`View.GONE`, `alpha=0`, `dimAmount=0`), `SDHMS` stays alive, stock Pixel thermal protection preserved |
+| Recovery | **Working** | Hybrid `vendor_boot` v4: stock `CP3A` `first_stage_ramdisk`/DTB/DLKM + **LineageOS 24.0 Recovery** |
+| Google Play / GMS | **Working** | Google account sign-in and Play Store app installs |
 
-> **Ограничения**: сборка `arm64`-only (`zygote64`, 32-битные приложения не поддерживаются); аппаратная аттестация/Google Pay и Samsung Digital Key не гарантируются на разблокированном загрузчике.
+> **Known Limitations**: `arm64`-only (`zygote64`, 32-bit apps are not supported); hardware attestation / Google Pay and Samsung Digital Key are not guaranteed on an unlocked bootloader.
 
-## Структура репозитория
+## Repository Layout
 
-- [`BUILD_GUIDE.md`](BUILD_GUIDE.md) — полная пошаговая инструкция сборки (для человека и ИИ-агента), включая склейку One UI 9.5 beta из One UI 9.0 + delta OTA.
-- [`config/`](config/) — измеренная геометрия `raven.json` и списки деблоата Slim LZ4HC (`raven-slim-system.txt`, `raven-slim-product.txt`).
-- [`patches/`](patches/) — патчи фреймворка/нативных библиотек (`android/`), SELinux Enforcing (`selinux/`), init-скрипты (`init/`) и sysconfig allowlist (`overlays/`).
-- [`scripts/`](scripts/) — все скрипты реконструкции донора, патчинга DEX 041 (`scripts/java/`), сборки разделов (`system`, `product`, `system_ext`, `vendor`, `vendor_boot`) и упаковки прошиваемого ZIP.
+- [`BUILD_GUIDE.md`](BUILD_GUIDE.md) — full step-by-step build instructions (for humans and AI agents), including reconstructing One UI 9.5 beta from One UI 9.0 + delta OTA.
+- [`config/`](config/) — measured Pixel 6 Pro geometry (`raven.json`) and Slim LZ4HC debloat lists (`raven-slim-system.txt`, `raven-slim-product.txt`).
+- [`patches/`](patches/) — framework/native patches (`android/`), SELinux Enforcing rules (`selinux/`), init scripts (`init/`), and sysconfig allowlists (`overlays/`).
+- [`scripts/`](scripts/) — donor reconstruction, DEX 041 patching tools (`scripts/java/`), partition builders (`system`, `product`, `system_ext`, `vendor`, `vendor_boot`), and flashable ZIP packager.
 
-## Быстрый старт
+## Quick Start
 
-См. подробную пошаговую инструкцию в **[`BUILD_GUIDE.md`](BUILD_GUIDE.md)**.
+Follow the complete step-by-step guide in **[`BUILD_GUIDE.md`](BUILD_GUIDE.md)**.
