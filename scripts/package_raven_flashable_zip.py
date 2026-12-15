@@ -22,14 +22,14 @@ CHUNK_BYTES = 512 * 1024 * 1024  # 512 MiB raw per chunk -> well below 4 GiB ZIP
 
 DYNAMIC_PARTITIONS = {
     "system": ROOT / "out/repacked/system-raven-slim-enforcing-v7.img",
-    "system_ext": ROOT / "out/repacked/system_ext-raven-shannon-v30.img",
+    "system_ext": ROOT / "out/repacked/system_ext-raven-shannon-v32.img",
     "product": ROOT / "out/repacked/product-raven-slim-mtp-v2.img",
     "vendor": ROOT / "out/vendor/raven-bootstrap-v4.img",
     "vendor_dlkm": ROOT / "inputs/google/raven-CP3A.261005.002.A1/vendor_dlkm.img",
 }
 
 BOOT_IMAGES = {
-    "vendor_boot": ROOT / "out/boot/raven-vendor_boot-lineage-recovery-v1.img",
+    "vendor_boot": ROOT / "out/boot/raven-vendor_boot-lineage-recovery-v2.img",
     "boot": ROOT / "inputs/google/raven-CP3A.261005.002.A1/boot.img",
     "dtbo": ROOT / "inputs/google/raven-CP3A.261005.002.A1/dtbo.img",
     "vbmeta": ROOT / "out/boot/raven-vbmeta-debug-v1.img",

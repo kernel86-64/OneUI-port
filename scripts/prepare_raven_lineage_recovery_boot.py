@@ -4,18 +4,21 @@ from __future__ import annotations
 
 import hashlib
 import importlib.util
+import io
 import json
 import os
 import struct
 import subprocess
 import tempfile
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 OUR_BOOT = ROOT / "out/boot/raven-recovery-adb-enforcing-v1.img"
 LOS_BOOT = ROOT / "inputs/raven-installed-20261212/vendor_boot_a.img"
-OUT_BOOT = ROOT / "out/boot/raven-vendor_boot-lineage-recovery-v1.img"
-REPORT = ROOT / "reports/bringup/slim-v1/lineage-recovery-boot-v1.json"
+OTA_CERT = ROOT / "work/raven-ota-keys/raven-ota.x509.pem"
+OUT_BOOT = ROOT / "out/boot/raven-vendor_boot-lineage-recovery-v2.img"
+REPORT = ROOT / "reports/bringup/slim-v1/lineage-recovery-boot-v2.json"
 
 EXPECTED_OUR_SHA = "ebe01b7d4d1a44dd8f9fc2472dd491efc5f7c14ab42140b26bd0433afe17ff42"
 
@@ -112,6 +115,13 @@ def main() -> None:
         if name == "system/etc/recovery.fstab":
             content, recovery_fstab_patched = pvb.patch_fstab(content, embedded_system_ext=False)
             assert recovery_fstab_patched == 3, f"Expected 3 rows patched in recovery.fstab, got {recovery_fstab_patched}"
+        elif name == "system/etc/security/otacerts.zip" and OTA_CERT.is_file():
+            buf = io.BytesIO()
+            with zipfile.ZipFile(io.BytesIO(content), "r") as zin, zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zout:
+                for info in zin.infolist():
+                    zout.writestr(info, zin.read(info.filename))
+                zout.writestr("raven/raven-ota.x509.pem", OTA_CERT.read_bytes())
+            content = buf.getvalue()
         merged.append((hdr, name, content))
 
     # Append our exact CP3A.261005.002.A1 first_stage_ramdisk/ (with EROFS fstab.gs101 + fstab.gs101-fips)
