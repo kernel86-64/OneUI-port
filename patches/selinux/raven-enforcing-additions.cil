@@ -201,6 +201,11 @@
 (allow untrusted_app_all init (fd (use)))
 (allow untrusted_app_34 chipname_prop (file (read open getattr map)))
 
+;; Clean first boot (wiped userdata/metadata) in Enforcing
+(allow vold metadata_file (dir (create read write getattr setattr search add_name remove_name open rmdir)))
+(allow vold metadata_file (file (create read write getattr setattr unlink append rename open)))
+(allow system_server vold (unix_stream_socket (connectto)))
+
 ;; Observed boot + runtime + enforcing AVCs
 (allow audioserver system_data_file (dir (add_name write)))
 (allow audioserver system_data_file (file (create getattr open write)))
