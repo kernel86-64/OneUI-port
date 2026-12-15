@@ -1,4 +1,7 @@
-# Raven: auto-bind stock Pixel ShannonIms on slot 0 and keep Google Euicc active on boot
+# Raven: ensure /data/sec exists on clean wipe and auto-bind ShannonIms + Google Euicc on boot
+on post-fs-data
+    mkdir /data/sec 0771 system system encryption=None
+
 service raven_ims_setup /system/bin/sh -c "/system/bin/cmd phone ims set-ims-service -s 0 -c -f 1 com.shannon.imsservice; /system/bin/cmd phone ims set-ims-service -s 0 -c -f 0 com.shannon.imsservice; /system/bin/cmd phone ims enable -s 0; /system/bin/pm disable com.samsung.euicc/.service.EuiccServiceImpl"
     user root
     group root
