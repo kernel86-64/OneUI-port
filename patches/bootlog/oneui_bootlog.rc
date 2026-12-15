@@ -1,0 +1,23 @@
+# Early boot diagnostic logger service for GT-N7000 One UI bring-up.
+#
+# Integration in Stage 3 (ramdisk / boot.img):
+#   1. stage1/init copies /stage1/busybox -> /sbin/busybox_dbg (zero extra size in boot.img)
+#      before deleting /stage1 and executing /init.
+#   2. Copy oneui_bootlog.sh -> /sbin/oneui_bootlog.sh (chmod 0750) and this file -> /oneui_bootlog.rc.
+#   3. Add `import /oneui_bootlog.rc` at the top of /init.rc.
+#
+# Runs right on `post-fs` (immediately after mount_all /fstab.smdk4210 mounts /cache,
+# before logd, surfaceflinger, zygote, and post-fs-data) and writes to unencrypted
+# /cache/oneui_logs/, so logs remain readable from TWRP IsoRec even on early crash/bootloop.
+
+on post-fs
+    mkdir /cache/oneui_logs 0775 root log
+    start oneui_bootlog
+
+service oneui_bootlog /sbin/busybox_dbg sh /sbin/oneui_bootlog.sh
+    class core
+    user root
+    group root log system readproc
+    seclabel u:r:init:s0
+    oneshot
+    disabled

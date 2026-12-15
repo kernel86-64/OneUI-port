@@ -1,0 +1,42 @@
+# Local extracted ROMs, build artifacts, and temp directories
+base/
+donor/
+input/
+work/
+out/
+tools/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Compiled shims (rebuilt via scripts/build_shims.py)
+shims/out/
+shims/libwpa_eapol_delay.c
+
+# Generated Mali patch output (rebuilt via patches/mali_fix/patch_libmali.py)
+patches/mali_fix/libMali.so
+
+# Unused experimental audio blobs
+patches/audio/libaudioflinger.so
+patches/audio/libcorefx.so
+
+# Generated PureBlack RRO overlays (rebuilt via patches/overlays/generate_pureblack_overlays.py)
+patches/overlays/build/
+patches/overlays/out/
+
+# Decompiled smali/dex working trees (keep pre-patched patches/sigspoof/services.jar + PATCHES.md)
+patches/sigspoof/smali_1/
+patches/sigspoof/smali_2/
+patches/sigspoof/classes.dex
+patches/sigspoof/classes2.dex
+
+# Third-party APKs & fonts downloaded via scripts/fetch_deps.py
+patches/microg/
+patches/webview/
+patches/browser/
+patches/fdroid/
+patches/fonts/
+patches/aurora/*.apk
+patches/aurora/lib_arm/
