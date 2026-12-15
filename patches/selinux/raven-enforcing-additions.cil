@@ -193,6 +193,7 @@
 (allow radio init (fd (use)))
 (allow init radio_service (service_manager (find)))
 (allow init su (process (transition siginh rlimitinh noatsecure)))
+(allow system_app selinuxfs (file (read open getattr)))
 
 ;; Observed boot + runtime + enforcing AVCs
 (allow audioserver system_data_file (dir (add_name write)))
