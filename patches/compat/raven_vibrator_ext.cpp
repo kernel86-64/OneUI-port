@@ -139,7 +139,7 @@ bool is_bool_feature_query(transaction_code_t code) {
 
 float clamp_scale(float v) {
     if (v < 0.08f) return 0.08f;
-    if (v > 1.0f) return 1.0f;
+    if (v > 0.60f) return 0.60f;
     return v;
 }
 
@@ -147,11 +147,13 @@ bool forward_base_amplitude(int32_t seh_amplitude) {
     AIBinder* base = acquire_base_vibrator();
     if (base == nullptr) return false;
 
+    // Pixel 6 Pro cs40l25 motor gets loud above ~0.42 on sustained on() pulses;
+    // map Samsung 0..10000 smoothly into 0.08..0.42 so 100% is firm and pleasant.
     float scaled = 0.01f;
     if (seh_amplitude > 0) {
-        scaled = static_cast<float>(seh_amplitude) / 10000.0f;
-        if (scaled < 0.01f) scaled = 0.01f;
-        if (scaled > 1.0f) scaled = 1.0f;
+        float norm = static_cast<float>(seh_amplitude) / 10000.0f;
+        if (norm > 1.0f) norm = 1.0f;
+        scaled = 0.08f + norm * 0.34f;
     }
 
     AParcel* fwd_in = nullptr;
@@ -391,10 +393,11 @@ void translate_sep_pattern(int32_t raw_index, int32_t intensity, bool repeat) {
     if (idx >= 50024) {
         idx -= 50024;
     }
-    float scale = 0.70f;
+    float scale = 0.45f;
     if (intensity > 0) {
-        scale = static_cast<float>(intensity) / 10000.0f;
-        scale = clamp_scale(scale);
+        float norm = static_cast<float>(intensity) / 10000.0f;
+        if (norm > 1.0f) norm = 1.0f;
+        scale = 0.15f + norm * 0.45f;  // 0.15..0.60 for crisp UI primitives
     }
 
     // Ringtone & notification patterns: clean linear pulses matching real Samsung motors
@@ -475,10 +478,12 @@ void translate_sep_pattern(int32_t raw_index, int32_t intensity, bool repeat) {
             forward_base_compose(steps, 1, scale);
             return;
         }
-        // Soft low ticks (keyboard / gestures)
+        // Soft low ticks (back gesture 50047=23, home/launcher 50046=22, keyboard 25/45)
+        case 22:
+        case 23:
         case 25:
         case 45: {
-            const PrimStep steps[] = {{0, kPrimLowTick, 0.90f}};
+            const PrimStep steps[] = {{0, kPrimLowTick, 0.85f}};
             forward_base_compose(steps, 1, scale);
             return;
         }
@@ -498,29 +503,9 @@ void translate_sep_pattern(int32_t raw_index, int32_t intensity, bool repeat) {
             forward_base_compose(steps, 2, scale);
             return;
         }
-        // Heavy / long press / error (short clean 35ms linear buzz)
-        case 3:
-        case 4:
-        case 5:
-        case 6:
-        case 7:
-        case 8:
-        case 16:
-        case 21:
-        case 23:
-        case 24:
-        case 30:
-        case 31:
-        case 36:
-        case 40:
-        case 48:
-        case 54: {
-            forward_base_on(35, intensity);
-            return;
-        }
-        // Default crisp UI click
+        // Default crisp UI click (no loud 35ms on() buzzes for UI gestures)
         default: {
-            const PrimStep steps[] = {{0, kPrimClick, 1.00f}};
+            const PrimStep steps[] = {{0, kPrimClick, 0.95f}};
             forward_base_compose(steps, 1, scale);
             return;
         }
