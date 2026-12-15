@@ -15,7 +15,7 @@ Built using [`pixel-oneui9-port-kit`](https://github.com/Theimposter65/pixel-one
 | Goodix UDFPS | **Working** | Enrollment and unlock, dark lockscreen fixed (`LOCAL_HBM=1`, no `FP Maskview`) |
 | Cellular (Modem / pSIM) | **Working** | Network registration, LTE, mobile data, incoming/outgoing voice calls |
 | VoLTE / IMS (`ShannonIms`) | **Prepared** | Stock Pixel `ShannonIms.apk` running in native `vendor_ims_app` domain, auto-bound to slot 0 on boot (requires carrier/SIM VoLTE support) |
-| eSIM (`DSDS`) | **Working** | `persist.radio.multisim.config=dsds`, stock `com.google.android.euicc` (`result=0, slotId=1`), `SimCardMgrActivity` opens cleanly |
+| eSIM (`DSDS`) | **Working** | `persist.radio.multisim.config=dsds`, stock `com.google.android.euicc` (`result=0, slotId=1`), `SimCardMgrActivity` opens cleanly; use Google eSIM UI below to add profiles |
 | Wi-Fi & Hotspot | **Working** | 2.4 / 5 GHz, SoftAP (`wlan2`) concurrent with STA (`wlan0`) |
 | Bluetooth | **Working** | A2DP (media playback) and HFP (headset voice calls) |
 | Audio & Haptics | **Working** | Speakers, stereo mics (`bottom` + `back`), CS40L25 haptics & ringtones without crashes |
@@ -35,6 +35,14 @@ Built using [`pixel-oneui9-port-kit`](https://github.com/Theimposter65/pixel-one
 - [`config/`](config/) — measured Pixel 6 Pro geometry (`raven.json`) and Slim LZ4HC debloat lists (`raven-slim-system.txt`, `raven-slim-product.txt`).
 - [`patches/`](patches/) — framework/native patches (`android/`), SELinux Enforcing rules (`selinux/`), init scripts (`init/`), and sysconfig allowlists (`overlays/`).
 - [`scripts/`](scripts/) — donor reconstruction, DEX 041 patching tools (`scripts/java/`), partition builders (`system`, `product`, `system_ext`, `vendor`, `vendor_boot`), and flashable ZIP packager.
+
+## Adding an eSIM Profile
+
+Samsung's built-in **SIM Manager → Add eSIM** button invokes Samsung's proprietary LPA UI (`LuiActivity`), which does not talk to the Pixel eUICC chip. Instead, launch the stock Google eSIM manager directly via ADB (or any Activity Launcher app on the device):
+
+```bash
+adb shell am start -n com.google.android.euicc/com.android.euicc.ui.settings.CurrentProfileListActivity
+```
 
 ## Quick Start
 

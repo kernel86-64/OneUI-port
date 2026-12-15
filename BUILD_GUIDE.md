@@ -165,7 +165,7 @@ fastboot flash vendor_boot_a out/boot/raven-vendor_boot-lineage-recovery-v1.img
 
 # In fastbootd (fastboot reboot fastboot):
 fastboot flash system_a out/repacked/system-raven-slim-enforcing-v7.img
-fastboot flash system_ext_a out/repacked/system_ext-raven-shannon-v28.img
+fastboot flash system_ext_a out/repacked/system_ext-raven-shannon-v30.img
 fastboot flash product_a out/repacked/product-raven-slim-mtp-v2.img
 fastboot flash vendor_a out/vendor/raven-bootstrap-v4.img
 fastboot flash vendor_dlkm_a inputs/google/raven-CP3A.261005.002.A1/vendor_dlkm.img
