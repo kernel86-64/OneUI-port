@@ -18,7 +18,7 @@ Built using [`pixel-oneui9-port-kit`](https://github.com/Theimposter65/pixel-one
 | eSIM (`DSDS`) | **Working** | `persist.radio.multisim.config=dsds`, stock `com.google.android.euicc` (`result=0, slotId=1`), `SimCardMgrActivity` opens cleanly; use Google eSIM UI below to add profiles |
 | Wi-Fi & Hotspot | **Working** | 2.4 / 5 GHz, SoftAP (`wlan2`) concurrent with STA (`wlan0`) |
 | Bluetooth | **Working** | A2DP (media playback) and HFP (headset voice calls) |
-| Audio & Haptics | **Working** | Speakers, stereo mics (`bottom` + `back`), CS40L25 haptics & ringtones, raven-calibrated Samsung `situation_audio_policy_volumes_sec.xml` for smooth System volume control |
+| Audio & Haptics | **Working** | Speakers, stereo mics (`bottom` + `back`), CS40L25 haptics with native `ISehVibrator` V5 → CS40L25 SEP translator (`raven_vibrator_ext.cpp`, `MOTOR_LINEAR_1030` / `prebakedHapticPattern`, multi-pulse looped ringtone/notification patterns + crisp UI primitives), raven-calibrated `situation_audio_policy_volumes_sec.xml` |
 | Camera & EdgeTPU | **Working** | Stock Pixel Camera (`GoogleCamera`) + `PixelCameraServices` + 6 Pixel camera framework JARs preinstalled (Samsung Camera removed); photo, 60 fps video, ~0.9 s cold start, native DarwiNN TFLite EdgeTPU |
 | NFC (`ST21NFC`) | **Working** | `RavenNfcOverlay` (disables `SecNfc` wait), ISO-DEP card read verified under Enforcing |
 | GPS (`GNSS`) | **Ready** | All 4 Broadcom BCM4776 daemons (`lhd`, `gpsd`, `scd`, `hal_gnss`) active, dual-band L1+L5 |
