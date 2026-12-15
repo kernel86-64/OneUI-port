@@ -24,7 +24,7 @@ def run(args):
 
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--revision',type=int,choices=[2,3,4],default=2);a=p.parse_args()
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--revision',type=int,choices=[2,3,4,5,6],default=2);a=p.parse_args()
     source=ROOT/'out/vendor/raven-boot-v1.img';output=ROOT/f'out/vendor/raven-bootstrap-v{a.revision}.img'
     report=ROOT/f'reports/raven-bootstrap-vendor-v{a.revision}.json';stage=ROOT/f'out/stage/raven-bootstrap-live-v{a.revision-1}'
     if output.exists() or report.exists():raise ValueError('Refusing to overwrite vendor artifact')
@@ -33,8 +33,11 @@ def main():
     spec=importlib.util.spec_from_file_location('raven_vendor_writer',KIT/'scripts/patch_vendor_hardware_debug.py')
     writer=importlib.util.module_from_spec(spec);spec.loader.exec_module(writer)
     paths={item['path'] for item in manifest['files']}
-    assert paths=={'vendor/bin/raven_bootanim_ns','vendor/etc/init/raven-bootstrap.rc',
-                   'vendor/lib64/raven_port/libvkmanager.so','vendor/lib64/raven_port/lib.engmode.samsung.so'} | ({'vendor/lib64/raven_port/service-bluetooth.jar'} if a.revision==4 else set())
+    expected={'vendor/bin/raven_bootanim_ns','vendor/etc/init/raven-bootstrap.rc',
+              'vendor/lib64/raven_port/libvkmanager.so','vendor/lib64/raven_port/lib.engmode.samsung.so'}
+    if a.revision>=4:expected.add('vendor/lib64/raven_port/service-bluetooth.jar')
+    if a.revision>=5:expected|={'vendor/etc/situation_audio_policy_volumes_sec.xml','vendor/etc/sec_audio_volume_curve.xml'}
+    assert paths==expected
     with helper.FS(str(source)) as fs:
         for item in manifest['files']:
             assert sha((stage/item['path']).read_bytes())==item['sha256']

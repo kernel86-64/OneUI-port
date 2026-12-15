@@ -9,7 +9,7 @@ Built using [`pixel-oneui9-port-kit`](https://github.com/Theimposter65/pixel-one
 | Subsystem | Status | Notes |
 |---|---|---|
 | Boot & SELinux | **Working** | Real **SELinux Enforcing (`enforce=1`)**, 100% stock unpatched Samsung `init`, 0 crashes, ~45–54 s boot |
-| Display | **Working** | 120 Hz, native `1440×3120 (560 dpi)` ↔ `1080×2340 (420 dpi)` switching from Settings UI, auto-brightness |
+| Display | **Working** | 120 Hz, native `1440×3120 (560 dpi)` ↔ `1080×2340 (420 dpi)` switching from Settings UI (HD+ density safely blocked), stock Pixel 6 Pro rounded corners (`67/66`), 7.0 mm status bar, centered `@dp` camera cutout (`RavenDisplayOverlay.apk`), stock auto-brightness |
 | AOD / DOZE | **Working** | LTPO Low-Power `LP: 1440x3120@10`, clean wake to `On@120` with no black screen |
 | Tap to Wake | **Working** | `pixel_tap_to_wake` + `Proximity Gated Single Tap Gesture` under SELinux Enforcing |
 | Goodix UDFPS | **Working** | Enrollment and unlock, dark lockscreen fixed (`LOCAL_HBM=1`, no `FP Maskview`) |
@@ -18,12 +18,13 @@ Built using [`pixel-oneui9-port-kit`](https://github.com/Theimposter65/pixel-one
 | eSIM (`DSDS`) | **Working** | `persist.radio.multisim.config=dsds`, stock `com.google.android.euicc` (`result=0, slotId=1`), `SimCardMgrActivity` opens cleanly; use Google eSIM UI below to add profiles |
 | Wi-Fi & Hotspot | **Working** | 2.4 / 5 GHz, SoftAP (`wlan2`) concurrent with STA (`wlan0`) |
 | Bluetooth | **Working** | A2DP (media playback) and HFP (headset voice calls) |
-| Audio & Haptics | **Working** | Speakers, stereo mics (`bottom` + `back`), CS40L25 haptics & ringtones without crashes |
-| Camera & EdgeTPU | **Working** | Pixel Camera: photo, 60 fps video, ~1.1 s cold start, native DarwiNN TFLite EdgeTPU |
+| Audio & Haptics | **Working** | Speakers, stereo mics (`bottom` + `back`), CS40L25 haptics & ringtones, raven-calibrated Samsung `situation_audio_policy_volumes_sec.xml` for smooth System volume control |
+| Camera & EdgeTPU | **Working** | Stock Pixel Camera (`GoogleCamera`) + `PixelCameraServices` + 6 Pixel camera framework JARs preinstalled (Samsung Camera removed); photo, 60 fps video, ~0.9 s cold start, native DarwiNN TFLite EdgeTPU |
 | NFC (`ST21NFC`) | **Working** | `RavenNfcOverlay` (disables `SecNfc` wait), ISO-DEP card read verified under Enforcing |
 | GPS (`GNSS`) | **Ready** | All 4 Broadcom BCM4776 daemons (`lhd`, `gpsd`, `scd`, `hal_gnss`) active, dual-band L1+L5 |
-| USB / MTP | **Working** | `sys.usb.configfs=2` (USB Gadget HAL), MTP + ADB out of the box |
+| USB / MTP / ADB | **Working** | `sys.usb.configfs=2` (USB Gadget HAL), MTP out of the box; early-boot ADB stops automatically on `sys.boot_completed=1` unless USB debugging is enabled |
 | `SSRM Warning` | **Fixed** | Suppressed in `WindowManagerService.relayoutWindow` (`View.GONE`, `alpha=0`, `dimAmount=0`), `SDHMS` stays alive, stock Pixel thermal protection preserved |
+| Branding | **Configured** | Product display name set to `Pixel 6 Pro` (`SEC_FLOATING_FEATURE_SETTINGS_CONFIG_BRAND_NAME`) while preserving `SM-S947B` / `m2sxxx` for Samsung services |
 | Recovery | **Working** | Hybrid `vendor_boot` v4: stock `CP3A` `first_stage_ramdisk`/DTB/DLKM + **LineageOS 24.0 Recovery** |
 | Google Play / GMS | **Working** | Google account sign-in and Play Store app installs |
 
