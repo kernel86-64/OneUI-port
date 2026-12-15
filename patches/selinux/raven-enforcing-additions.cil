@@ -194,6 +194,12 @@
 (allow init radio_service (service_manager (find)))
 (allow init su (process (transition siginh rlimitinh noatsecure)))
 (allow system_app selinuxfs (file (read open getattr)))
+(allow init edgetpu_vendor_server (fd (use)))
+(allow edgetpu_vendor_server init (fd (use)))
+(allow untrusted_app_34 edgetpu_vendor_server (fd (use)))
+(allow untrusted_app_34 init (fd (use)))
+(allow untrusted_app_all init (fd (use)))
+(allow untrusted_app_34 chipname_prop (file (read open getattr map)))
 
 ;; Observed boot + runtime + enforcing AVCs
 (allow audioserver system_data_file (dir (add_name write)))
