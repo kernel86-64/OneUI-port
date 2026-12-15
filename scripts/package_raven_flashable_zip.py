@@ -63,7 +63,6 @@ abort() {
 
 ui_print "================================================"
 ui_print " One UI 9.5 beta (ZZKN) for Pixel 6 Pro (raven) "
-ui_print " SELinux Enforcing + LineageOS Recovery         "
 ui_print "================================================"
 
 DEV="$(getprop ro.product.device)"
