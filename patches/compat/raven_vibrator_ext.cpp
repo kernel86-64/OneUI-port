@@ -1,18 +1,18 @@
 // Samsung ISehVibrator (V5) -> Pixel 6 Pro (cs40l25) IVibrator AIDL translator.
-// Attaches to android.hardware.vibrator.IVibrator/default as a VINTF-stable
-// vendor.samsung.hardware.vibrator.ISehVibrator extension and translates
-// Samsung prebaked SEP haptic patterns (both crisp UI ticks and multi-pulse
-// ringtone/notification patterns with repeat) into native cs40l25
-// IVibrator::compose() primitives (up to 127 steps, instantly cancellable by
-// base IVibrator::off()) and IVibrator::on()/perform().
+// - UI haptic ticks/clicks: crisp cs40l25 hardware primitives (CLICK / TICK / LOW_TICK).
+// - Ringtone & notification patterns (Basic, Short, Medium, Heartbeat, Ticktock,
+//   Waltz, Zig-zig-zig, etc.): clean linear IVibrator::on(ms) pulses matching real
+//   Samsung linear patterns (no frequency-sweep SPIN/RISE "blaster" artifacts).
 #include <android/binder_ibinder.h>
 #include <android/binder_parcel.h>
 #include <android/binder_status.h>
 #include <android/log.h>
 #include <dlfcn.h>
+#include <errno.h>
 #include <pthread.h>
 #include <stdint.h>
 #include <string.h>
+#include <time.h>
 
 extern "C" {
 void AIBinder_markVintfStability(AIBinder* binder);
@@ -30,9 +30,9 @@ constexpr const char* kSehVibratorDesc = "vendor.samsung.hardware.vibrator.ISehV
 constexpr const char* kSehVibratorHash = "41c6b1795252a8a498c41ea9d7baed6192bd5eaa";
 constexpr int32_t kSehVibratorVersion = 5;
 constexpr int32_t kNumPrebakedPatterns = 120;
-constexpr int32_t kMaxComposeSteps = 120;  // cs40l25 compositionSizeMax = 127
 
 // Base android.hardware.vibrator.IVibrator transaction codes (verified against V5-ndk)
+constexpr transaction_code_t kBaseTxOff = FIRST_CALL_TRANSACTION + 1;           // tx 2
 constexpr transaction_code_t kBaseTxOn = FIRST_CALL_TRANSACTION + 2;            // tx 3
 constexpr transaction_code_t kBaseTxPerform = FIRST_CALL_TRANSACTION + 3;       // tx 4
 constexpr transaction_code_t kBaseTxSetAmplitude = FIRST_CALL_TRANSACTION + 5;  // tx 6
@@ -47,17 +47,10 @@ constexpr transaction_code_t kSehTxPerformPrebakedPattern = FIRST_CALL_TRANSACTI
 constexpr transaction_code_t kSehTxGetAmplitudeList = FIRST_CALL_TRANSACTION + 14;         // tx 15
 constexpr transaction_code_t kSehTxPerform = FIRST_CALL_TRANSACTION + 15;                  // tx 16
 
-// Pixel cs40l25 CompositePrimitive IDs & actual durations:
-// CLICK(11ms), THUD(300ms), SPIN(132ms), QUICK_RISE(150ms), SLOW_RISE(500ms),
-// QUICK_FALL(101ms), LIGHT_TICK(5ms), LOW_TICK(12ms)
-constexpr int32_t kPrimClick = 1;
-constexpr int32_t kPrimThud = 2;
-constexpr int32_t kPrimSpin = 3;
-constexpr int32_t kPrimQuickRise = 4;
-constexpr int32_t kPrimSlowRise = 5;
-constexpr int32_t kPrimQuickFall = 6;
-constexpr int32_t kPrimLightTick = 7;
-constexpr int32_t kPrimLowTick = 8;
+// Crisp UI-only cs40l25 primitives (no sweep/blaster effects)
+constexpr int32_t kPrimClick = 1;       // 11ms crisp click
+constexpr int32_t kPrimLightTick = 7;   // 5ms ultra-light tick
+constexpr int32_t kPrimLowTick = 8;     // 12ms soft low tick
 
 constexpr int32_t kRingAmplitudes[] = {0, 2000, 4000, 6000, 8000, 10000};
 constexpr int32_t kTouchAmplitudes[] = {0, 3400, 4900, 6500, 8200, 10000};
@@ -69,6 +62,25 @@ pthread_mutex_t g_lock = PTHREAD_MUTEX_INITIALIZER;
 AIBinder* g_base_vibrator = nullptr;
 AIBinder_Class* g_seh_vib_class = nullptr;
 AIBinder* g_seh_vib = nullptr;
+
+// Worker thread state for clean linear on/off ringtone & notification patterns
+constexpr int32_t kMaxPulseSteps = 12;
+struct LinearPatternJob {
+    int32_t on_ms[kMaxPulseSteps];
+    int32_t off_ms[kMaxPulseSteps];
+    int32_t count;
+    int32_t inter_cycle_ms;
+    int32_t intensity;
+    bool repeat;
+    uint64_t gen;
+};
+
+pthread_mutex_t g_pat_lock = PTHREAD_MUTEX_INITIALIZER;
+pthread_cond_t g_pat_cond = PTHREAD_COND_INITIALIZER;
+bool g_pat_thread_started = false;
+bool g_pat_has_job = false;
+uint64_t g_pat_gen = 0;
+LinearPatternJob g_pat_job = {};
 
 struct PrimStep {
     int32_t delay_ms;
@@ -164,6 +176,27 @@ bool forward_base_amplitude(int32_t seh_amplitude) {
     return ok;
 }
 
+bool forward_base_off() {
+    AIBinder* base = acquire_base_vibrator();
+    if (base == nullptr) return false;
+    AParcel* fwd_in = nullptr;
+    AParcel* fwd_out = nullptr;
+    bool ok = false;
+    if (AIBinder_prepareTransaction(base, &fwd_in) == STATUS_OK && fwd_in != nullptr) {
+        if (AIBinder_transact(base, kBaseTxOff, &fwd_in, &fwd_out, 0) == STATUS_OK &&
+            fwd_out != nullptr) {
+            AStatus* fwd_st = nullptr;
+            if (AParcel_readStatusHeader(fwd_out, &fwd_st) == STATUS_OK && fwd_st != nullptr) {
+                ok = AStatus_isOk(fwd_st);
+                AStatus_delete(fwd_st);
+            }
+        }
+    }
+    if (fwd_out != nullptr) AParcel_delete(fwd_out);
+    AIBinder_decStrong(base);
+    return ok;
+}
+
 bool forward_base_on(int32_t timeout_ms, int32_t intensity) {
     forward_base_amplitude(intensity > 0 ? intensity : 8000);
     AIBinder* base = acquire_base_vibrator();
@@ -196,7 +229,6 @@ bool forward_base_on(int32_t timeout_ms, int32_t intensity) {
 bool forward_base_compose(const PrimStep* steps, int32_t count, float base_scale) {
     AIBinder* base = acquire_base_vibrator();
     if (base == nullptr || count <= 0) return false;
-    if (count > kMaxComposeSteps) count = kMaxComposeSteps;
 
     AParcel* fwd_in = nullptr;
     AParcel* fwd_out = nullptr;
@@ -204,7 +236,7 @@ bool forward_base_compose(const PrimStep* steps, int32_t count, float base_scale
     if (AIBinder_prepareTransaction(base, &fwd_in) == STATUS_OK && fwd_in != nullptr) {
         binder_status_t st = AParcel_writeInt32(fwd_in, count);
         for (int32_t i = 0; i < count && st == STATUS_OK; ++i) {
-            st = AParcel_writeInt32(fwd_in, 1);  // non-null CompositeEffect
+            st = AParcel_writeInt32(fwd_in, 1);
             int32_t start_pos = AParcel_getDataPosition(fwd_in);
             if (st == STATUS_OK) st = AParcel_writeInt32(fwd_in, 0);
             if (st == STATUS_OK) st = AParcel_writeInt32(fwd_in, steps[i].delay_ms);
@@ -236,27 +268,6 @@ bool forward_base_compose(const PrimStep* steps, int32_t count, float base_scale
     if (fwd_out != nullptr) AParcel_delete(fwd_out);
     AIBinder_decStrong(base);
     return ok;
-}
-
-// Repeat a multi-step cycle inside one hardware compose() call (up to kMaxComposeSteps)
-// so ringtone/alarm patterns loop cleanly and stop immediately on base IVibrator::off().
-void compose_looped(const PrimStep* cycle, int32_t cycle_len, int32_t inter_cycle_ms,
-                    float base_scale, bool repeat) {
-    int32_t loops = repeat ? (kMaxComposeSteps / cycle_len) : 1;
-    if (loops > 10) loops = 10;
-    if (loops < 1) loops = 1;
-    PrimStep buf[kMaxComposeSteps];
-    int32_t out = 0;
-    for (int32_t l = 0; l < loops && out + cycle_len <= kMaxComposeSteps; ++l) {
-        for (int32_t i = 0; i < cycle_len; ++i) {
-            buf[out] = cycle[i];
-            if (l > 0 && i == 0) {
-                buf[out].delay_ms = inter_cycle_ms;
-            }
-            ++out;
-        }
-    }
-    forward_base_compose(buf, out, base_scale);
 }
 
 bool forward_base_perform(int32_t effect, int8_t strength, AIBinder* cb, int32_t* out_ms) {
@@ -292,6 +303,89 @@ bool forward_base_perform(int32_t effect, int8_t strength, AIBinder* cb, int32_t
     return ok;
 }
 
+bool wait_ms_or_preempted(int32_t ms, uint64_t expected_gen) {
+    if (ms <= 0) return g_pat_gen != expected_gen;
+    struct timespec ts;
+    clock_gettime(CLOCK_REALTIME, &ts);
+    ts.tv_sec += ms / 1000;
+    ts.tv_nsec += static_cast<long>(ms % 1000) * 1000000L;
+    if (ts.tv_nsec >= 1000000000L) {
+        ts.tv_sec += 1;
+        ts.tv_nsec -= 1000000000L;
+    }
+    while (g_pat_gen == expected_gen) {
+        int rc = pthread_cond_timedwait(&g_pat_cond, &g_pat_lock, &ts);
+        if (rc == ETIMEDOUT) break;
+    }
+    return g_pat_gen != expected_gen;
+}
+
+void* pattern_worker_main(void*) {
+    pthread_mutex_lock(&g_pat_lock);
+    for (;;) {
+        while (!g_pat_has_job) {
+            pthread_cond_wait(&g_pat_cond, &g_pat_lock);
+        }
+        LinearPatternJob job = g_pat_job;
+        g_pat_has_job = false;
+        int32_t max_loops = job.repeat ? 3 : 1;
+
+        for (int32_t loop = 0; loop < max_loops && g_pat_gen == job.gen; ++loop) {
+            for (int32_t i = 0; i < job.count && g_pat_gen == job.gen; ++i) {
+                int32_t on_ms = job.on_ms[i];
+                int32_t off_ms = job.off_ms[i];
+                pthread_mutex_unlock(&g_pat_lock);
+                forward_base_on(on_ms, job.intensity);
+                pthread_mutex_lock(&g_pat_lock);
+                if (wait_ms_or_preempted(on_ms, job.gen)) break;
+                if (off_ms > 0) {
+                    if (wait_ms_or_preempted(off_ms, job.gen)) break;
+                }
+            }
+            if (g_pat_gen == job.gen && loop + 1 < max_loops && job.inter_cycle_ms > 0) {
+                wait_ms_or_preempted(job.inter_cycle_ms, job.gen);
+            }
+        }
+    }
+    return nullptr;
+}
+
+void cancel_linear_pattern() {
+    pthread_mutex_lock(&g_pat_lock);
+    g_pat_gen++;
+    g_pat_has_job = false;
+    pthread_cond_broadcast(&g_pat_cond);
+    pthread_mutex_unlock(&g_pat_lock);
+}
+
+void start_linear_pattern(const int32_t* on_ms, const int32_t* off_ms, int32_t count,
+                          int32_t inter_cycle_ms, int32_t intensity, bool repeat) {
+    pthread_mutex_lock(&g_pat_lock);
+    if (!g_pat_thread_started) {
+        pthread_t tid;
+        pthread_attr_t attr;
+        pthread_attr_init(&attr);
+        pthread_attr_setdetachstate(&attr, PTHREAD_CREATE_DETACHED);
+        if (pthread_create(&tid, &attr, pattern_worker_main, nullptr) == 0) {
+            g_pat_thread_started = true;
+        }
+        pthread_attr_destroy(&attr);
+    }
+    g_pat_gen++;
+    g_pat_job.count = count > kMaxPulseSteps ? kMaxPulseSteps : count;
+    for (int32_t i = 0; i < g_pat_job.count; ++i) {
+        g_pat_job.on_ms[i] = on_ms[i];
+        g_pat_job.off_ms[i] = off_ms[i];
+    }
+    g_pat_job.inter_cycle_ms = inter_cycle_ms;
+    g_pat_job.intensity = intensity > 0 ? intensity : 8000;
+    g_pat_job.repeat = repeat;
+    g_pat_job.gen = g_pat_gen;
+    g_pat_has_job = true;
+    pthread_cond_broadcast(&g_pat_cond);
+    pthread_mutex_unlock(&g_pat_lock);
+}
+
 void translate_sep_pattern(int32_t raw_index, int32_t intensity, bool repeat) {
     int32_t idx = raw_index;
     if (idx >= 50024) {
@@ -303,91 +397,70 @@ void translate_sep_pattern(int32_t raw_index, int32_t intensity, bool repeat) {
         scale = clamp_scale(scale);
     }
 
-    // Ringtone / notification / alarm multi-pulse patterns (50033..50040, 50080..50085)
-    // Note: idx = sepType - 50024 -> 50033=9, 50034=10, 50035=11, 50036=12, 50037=13, 50080=56, 50081=57
+    // Ringtone & notification patterns: clean linear pulses matching real Samsung motors
     switch (idx) {
-        case 9: {  // 50033: Zig-zig-zig (3 crisp strong bursts)
-            const PrimStep cycle[] = {
-                {0, kPrimSpin, 1.00f},
-                {90, kPrimSpin, 1.00f},
-                {90, kPrimSpin, 1.00f},
-            };
-            compose_looped(cycle, 3, 650, scale, repeat);
+        case 9: {  // 50033: Zig-zig-zig (3 crisp linear bursts)
+            const int32_t on[] = {170, 170, 170};
+            const int32_t off[] = {90, 90, 0};
+            start_linear_pattern(on, off, 3, 600, intensity, repeat);
             return;
         }
-        case 10: {  // 50034: Waltz (strong-light-light)
-            const PrimStep cycle[] = {
-                {0, kPrimThud, 1.00f},
-                {140, kPrimSpin, 0.70f},
-                {140, kPrimSpin, 0.70f},
-            };
-            compose_looped(cycle, 3, 550, scale, repeat);
+        case 10: {  // 50034: Waltz (long - short - short)
+            const int32_t on[] = {280, 110, 110};
+            const int32_t off[] = {130, 130, 0};
+            start_linear_pattern(on, off, 3, 550, intensity, repeat);
             return;
         }
-        case 11: {  // 50035: Basic call (long sustained buzz ~1000ms)
-            if (repeat) {
-                const PrimStep cycle[] = {
-                    {0, kPrimSlowRise, 1.00f},
-                    {0, kPrimThud, 1.00f},
-                    {0, kPrimQuickFall, 0.90f},
-                };
-                compose_looped(cycle, 3, 900, scale, true);
-            } else {
-                forward_base_on(850, intensity);
-            }
+        case 11: {  // 50035: Basic call (steady 800ms linear buzz)
+            const int32_t on[] = {800};
+            const int32_t off[] = {0};
+            start_linear_pattern(on, off, 1, 800, intensity, repeat);
             return;
         }
-        case 12: {  // 50036: Heartbeat (lub-dub ... lub-dub)
-            const PrimStep cycle[] = {
-                {0, kPrimQuickRise, 0.85f},
-                {100, kPrimThud, 1.00f},
-                {450, kPrimQuickRise, 0.85f},
-                {100, kPrimThud, 1.00f},
-            };
-            compose_looped(cycle, 4, 700, scale, repeat);
+        case 12: {  // 50036: Heartbeat (double pulse)
+            const int32_t on[] = {150, 150};
+            const int32_t off[] = {130, 0};
+            start_linear_pattern(on, off, 2, 650, intensity, repeat);
             return;
         }
-        case 13: {  // 50037: Ticktock (tick-tock-tick-tock)
-            const PrimStep cycle[] = {
-                {0, kPrimClick, 0.95f},
-                {220, kPrimThud, 1.00f},
-                {220, kPrimClick, 0.95f},
-                {220, kPrimThud, 1.00f},
-            };
-            compose_looped(cycle, 4, 600, scale, repeat);
+        case 13: {  // 50037: Ticktock (steady alternating pulses)
+            const int32_t on[] = {110, 110, 110};
+            const int32_t off[] = {260, 260, 0};
+            start_linear_pattern(on, off, 3, 500, intensity, repeat);
             return;
         }
-        case 56: {  // 50080: Off-beat / Short syncopated
-            const PrimStep cycle[] = {
-                {0, kPrimSpin, 0.90f},
-                {110, kPrimSpin, 0.90f},
-                {240, kPrimThud, 1.00f},
-                {110, kPrimClick, 0.90f},
-            };
-            compose_looped(cycle, 4, 600, scale, repeat);
+        case 56: {  // 50080: Short (single clean linear pulse)
+            const int32_t on[] = {160};
+            const int32_t off[] = {0};
+            start_linear_pattern(on, off, 1, 500, intensity, repeat);
             return;
         }
-        case 57: {  // 50081: Siren / Long rising wave
-            const PrimStep cycle[] = {
-                {0, kPrimSlowRise, 0.95f},
-                {40, kPrimQuickFall, 0.90f},
-                {260, kPrimSlowRise, 0.95f},
-                {40, kPrimQuickFall, 0.90f},
-            };
-            compose_looped(cycle, 4, 700, scale, repeat);
+        case 57: {  // 50081: Medium (single clean 400ms linear pulse)
+            const int32_t on[] = {400};
+            const int32_t off[] = {0};
+            start_linear_pattern(on, off, 1, 600, intensity, repeat);
             return;
         }
-        case 58:    // 50082: Telephone / rapid ring
-        case 59: {  // 50083: Ripple / Cricket
-            const PrimStep cycle[] = {
-                {0, kPrimSpin, 0.90f},
-                {60, kPrimSpin, 0.90f},
-                {60, kPrimSpin, 0.90f},
-                {60, kPrimSpin, 0.90f},
-            };
-            compose_looped(cycle, 4, 650, scale, repeat);
+        case 58: {  // 50082: Basic notification (two clean pulses)
+            const int32_t on[] = {200, 200};
+            const int32_t off[] = {140, 0};
+            start_linear_pattern(on, off, 2, 600, intensity, repeat);
             return;
         }
+        case 59: {  // 50083: Long / Siren (clean 650ms linear pulse)
+            const int32_t on[] = {650};
+            const int32_t off[] = {0};
+            start_linear_pattern(on, off, 1, 650, intensity, repeat);
+            return;
+        }
+        default:
+            break;
+    }
+
+    // Any short UI haptic immediately cancels any lingering pattern job
+    cancel_linear_pattern();
+
+    switch (idx) {
         // Ultra-light picker / wheel / slider ticks
         case 27:
         case 41:
@@ -422,35 +495,10 @@ void translate_sep_pattern(int32_t raw_index, int32_t intensity, bool repeat) {
                 {0, kPrimClick, 0.90f},
                 {45, kPrimClick, 1.00f},
             };
-            compose_looped(steps, 2, 500, scale, repeat);
+            forward_base_compose(steps, 2, scale);
             return;
         }
-        // Rising / charging / success
-        case 17:
-        case 18:
-        case 22:
-        case 35:
-        case 38:
-        case 46:
-        case 53:
-        case 55: {
-            const PrimStep steps[] = {
-                {0, kPrimQuickRise, 0.85f},
-                {25, kPrimClick, 1.00f},
-            };
-            compose_looped(steps, 2, 550, scale, repeat);
-            return;
-        }
-        // Falling / dismiss / lock
-        case 19:
-        case 20:
-        case 39:
-        case 43: {
-            const PrimStep steps[] = {{0, kPrimQuickFall, 0.90f}};
-            compose_looped(steps, 1, 500, scale, repeat);
-            return;
-        }
-        // Error / heavy / long press
+        // Heavy / long press / error (short clean 35ms linear buzz)
         case 3:
         case 4:
         case 5:
@@ -467,14 +515,13 @@ void translate_sep_pattern(int32_t raw_index, int32_t intensity, bool repeat) {
         case 40:
         case 48:
         case 54: {
-            const PrimStep steps[] = {{0, kPrimThud, 1.00f}};
-            compose_looped(steps, 1, 550, scale, repeat);
+            forward_base_on(35, intensity);
             return;
         }
-        // Default crisp UI click (if repeat=true, pulse cleanly)
+        // Default crisp UI click
         default: {
             const PrimStep steps[] = {{0, kPrimClick, 1.00f}};
-            compose_looped(steps, 1, 450, scale, repeat);
+            forward_base_compose(steps, 1, scale);
             return;
         }
     }
@@ -508,7 +555,12 @@ binder_status_t seh_vibrator_on_transact(
         if (in == nullptr || AParcel_readInt32(in, &amp) != STATUS_OK) {
             return STATUS_BAD_VALUE;
         }
-        forward_base_amplitude(amp);
+        if (amp <= 0) {
+            cancel_linear_pattern();
+            forward_base_off();
+        } else {
+            forward_base_amplitude(amp);
+        }
         return write_ok_status(out);
     }
     if (code == kSehTxGetNumberOfPrebaked) {
@@ -551,13 +603,14 @@ binder_status_t seh_vibrator_on_transact(
             AParcel_readStrongBinder(in, &cb) != STATUS_OK) {
             return STATUS_BAD_VALUE;
         }
-        int8_t aosp_strength = 1;  // MEDIUM
+        cancel_linear_pattern();
+        int8_t aosp_strength = 1;
         if (seh_strength <= 2) {
             aosp_strength = static_cast<int8_t>(seh_strength < 0 ? 0 : seh_strength);
         } else if (seh_strength < 4000) {
-            aosp_strength = 0;  // LIGHT
+            aosp_strength = 0;
         } else if (seh_strength >= 7500) {
-            aosp_strength = 2;  // STRONG
+            aosp_strength = 2;
         }
         int32_t duration_ms = 20;
         bool ok = forward_base_perform(effect, aosp_strength, cb, &duration_ms);
@@ -607,7 +660,7 @@ void attach_extension_if_vibrator(AIBinder* binder, const char* instance) {
 
     binder_status_t st = AIBinder_setExtension(binder, seh_ref);
     __android_log_print(ANDROID_LOG_INFO, kLogTag,
-                        "Attached raven ISehVibrator SEP->cs40l25 v2 translator to %s: status=%d",
+                        "Attached raven ISehVibrator linear+UI v3 translator to %s: status=%d",
                         instance, st);
     AIBinder_decStrong(seh_ref);
 }

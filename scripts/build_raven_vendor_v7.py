@@ -26,9 +26,9 @@ def run(args) -> str:
 
 def main() -> None:
     source = ROOT / "out/vendor/raven-bootstrap-v6.img"
-    output = ROOT / "out/vendor/raven-bootstrap-v8.img"
+    output = ROOT / "out/vendor/raven-bootstrap-v9.img"
     so_src = ROOT / "out/compat/raven-vibrator-v2/libsamsung_vibrator_ext.so"
-    report = ROOT / "reports/raven-bootstrap-vendor-v8.json"
+    report = ROOT / "reports/raven-bootstrap-vendor-v9.json"
     if output.exists():
         raise ValueError(f"Refusing to overwrite {output}")
     so_bytes = so_src.read_bytes()
