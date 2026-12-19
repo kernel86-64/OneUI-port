@@ -104,6 +104,12 @@ PRUNE_PATHS = [
     "app/BuiltInPrintService",
     "app/Traceur",
     "app/Omc",
+    # Unused donor Exynos 5410 legacy HALs in /system/lib/hw/
+    "lib/hw/hwcomposer.exynos5.so",
+    "lib/hw/audio.primary.universal5410.so",
+    "lib/hw/keystore.exynos5.so",
+    "lib/hw/memtrack.exynos5.so",
+    "lib/hw/power.universal5410.so",
 ]
 
 KEEP_T9DB = {"en_gb", "en_us", "ru"}
@@ -165,6 +171,7 @@ BASE_COPY_FILES = [
     "lib/libSEC_OMX_Resourcemanager.so",
     "lib/libfimc.so",
     "lib/libfimg.so",
+    "lib/hw/hwcomposer.exynos4.so",
     "lib/libhwconverter.so",
     "lib/libs5pjpeg.so",
     "lib/libsecion.so",
@@ -548,6 +555,7 @@ FLOATING_FEATURE_PATCHES = {
     "SEC_FLOATING_FEATURE_KNOX_SUPPORT_LEGACY_CCM": "FALSE",
     "SEC_FLOATING_FEATURE_COMMON_SUPPORT_BIXBYVISION": "FALSE",
     "SEC_FLOATING_FEATURE_COMMON_SUPPORT_SVOICE": "FALSE",
+    "SEC_FLOATING_FEATURE_CONTEXTSERVICE_ENABLE_SURVEY_MODE": "FALSE",
 }
 
 
@@ -973,6 +981,7 @@ def stage_hybrid() -> int:
         "etc/init/init.samsung_n7000.rc",
         "usr/idc/sec_e-pen.idc",
         "lib/egl/libEGL_mali.so",
+        "lib/hw/hwcomposer.exynos4.so",
         "lib/libgu0.so",
         "lib/libgui.so",
         "lib/libnetd_sec_shim.so",

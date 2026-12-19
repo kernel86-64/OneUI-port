@@ -13,7 +13,7 @@
 2. **GPU & Display (Mali-400 MP4 GLES 2.0 + `s3cfb` + `s6e8aa0` AMOLED):**
    - `s3cfb` expects BGRA byte order while donor `SurfaceFlinger` outputs RGBA → fixed via `SurfaceFlinger 1015` R↔B swap matrix in `n7000_colorfix.sh`.
    - Mali-400 `libMali.so` crashes with NULL `ANativeWindowBuffer` during `ColorFade` EGL teardown → fixed via binary guard in `patches/mali_fix/patch_libmali.py`.
-   - `gralloc.exynos4.so` manages panel blanking via `FBIOBLANK`; `lights.smdk4210.so` only writes `/sys/class/backlight/panel/brightness` and `/sys/class/sec/sec_touchkey/brightness` to avoid `s3cfb`/MIPI-DSI suspend races.
+   - Base `/system/lib/hw/hwcomposer.exynos4.so` (adapted via `HWC2On1Adapter`) is mandatory so `SurfaceFlinger::setPowerMode` invokes `ioctl(fb0, FBIOBLANK, FB_BLANK_POWERDOWN)` — powering down `s6e8aa0`, `s3cfb`/MIPI-DSI, `mxt540e` touchscreen, `sec_touchkey`, `wacom_i2c`, `bcmdhd` suspend filters, and `pegasusq` `CPU1` hotplug before offline `PM_SUSPEND_MEM` cuts `VMIPI`/touchkey LDOs (`libhwc2onfbadapter.so`'s `setPowerMode` is a no-op). `lights.smdk4210.so` only writes `/sys/class/backlight/panel/brightness` and `/sys/class/sec/sec_touchkey/brightness`.
 3. **Partitions & `/vendor`:**
    - No separate `/vendor` partition (`fstab.smdk4210` uses `/vendor -> /system/vendor`).
    - Requires repartitioned PIT with 1.5–2.0 GiB `/system` (e.g., via Lanchon REPIT).

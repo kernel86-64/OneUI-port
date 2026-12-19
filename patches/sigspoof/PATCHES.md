@@ -1,6 +1,6 @@
 # `services.jar` Smali Patches
 
-`patches/sigspoof/services.jar` is the deodexed donor `SM-J730FM` (`J730FMXXU5CSEE`) `services.jar` with four targeted smali patches applied:
+`patches/sigspoof/services.jar` is the deodexed donor `SM-J730FM` (`J730FMXXU5CSEE`) `services.jar` with five targeted smali patches applied:
 
 1. **microG Signature Spoofing** (`classes2.dex`: `com/android/server/pm/PackageManagerService.smali`)
    - Hooks `generatePackageInfo(...)` so packages holding `android.permission.FAKE_PACKAGE_SIGNATURE` with `<meta-data android:name="fake-signature" android:value="..." />` receive the spoofed signing certificate (required by microG `GmsCore`).
@@ -15,3 +15,6 @@
 4. **Direct Sysfs Vibrator Backend** (`classes.dex`: `com/android/server/VibratorService.smali`)
    - Donor `libandroid_servers.so` only queries Samsung `ISecVibrator` (absent on Exynos 4210), causing `mHasVibrator = false`.
    - Keeps original `native` method declarations intact for JNI `RegisterNatives`, and redirects all 8 `vibratorExists`/`vibratorOn`/`vibratorOff` call sites to static helpers (`n7000VibratorExists`, `n7000VibratorOn`, `n7000VibratorOff`) writing directly to `/sys/class/timed_output/vibrator/enable`.
+
+5. **Stop 5-Second Reconnect Loops to Debloated Knox/AT Daemons** (`classes.dex`: `SatsService$AtCmdHandler.smali`, `DirEncryptService.smali`; `classes2.dex`: `sdp/util/DaemonConnector.smali`)
+   - Prevents `SatsServiceData`, `DirEncryptConnector` (`dir_enc_report`), and Knox SDP `DaemonConnector` from spinning infinite 5-second socket reconnect/exception loops in `system_server`.
