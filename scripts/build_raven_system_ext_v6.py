@@ -21,12 +21,12 @@ def main() -> None:
         "etc/init/raven-shannon-ims.rc": (
             ROOT / "out/patches/raven-shannon-ims-v1/raven-shannon-ims.rc",
             "9bcff59fc64fd8e4d288af1a7c63de09e277ad732ed20accc52920f54dbfdb7a",
-            "5f1dd5a0dcbf30fa5f93c62d1c38fc867cefb30d08ba54f6811abf002cbd31a8",
+            "a71e2d7dddeff8f8f8b1be5d597ec98c8009248a310dd6b582e324ed206dda8a",
         ),
         "etc/build.prop": (
             ROOT / "out/patches/raven-shannon-ims-v1/system_ext_build.prop",
             "1c3866f06dcf10d63af117360eda3ad7b8381c4fcd7c10cb29d55148d96f1812",
-            "8797cdb3762ccae77b20da316a358599b27f37e419cd8e0991c608052fdc2541",
+            "e7e8b98f1166475ae43d3548ae9f1d0f5bd8bf8d571331769fa0c559fbf1abb6",
         ),
     }
     sys_cur = ROOT / "out/repacked/system-raven-slim-enforcing-v12.img"
