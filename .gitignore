@@ -5,6 +5,9 @@ input/
 work/
 out/
 tools/
+release/*.zip
+release/*.img
+release/*.tar
 
 # Python cache
 __pycache__/
