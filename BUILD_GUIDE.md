@@ -119,9 +119,9 @@ A prebuilt `patches/armv8_emu/armv8_emu.ko` (ARMv8-on-ARMv7 instruction emulator
 
 > **Partition Requirement:** GT-N7000 stock `/system` is only 832 MiB — you **must** have a repartitioned PIT with at least **1.5–2.0 GiB `/system`** (standard for LineageOS 16.0 on `n7000`).
 
-1. Boot into **TWRP** (`n7000`).
-2. Wipe **System**, **Cache**, **Dalvik/ART Cache** (and **Data** on a clean install).
-3. Flash **`out/oneui11-n7000-m3.zip`** via TWRP (`adb sideload out/oneui11-n7000-m3.zip` or from SD card).
+1. Flash `work/boot.img` to `KERNEL` and `work/clear_isorec.bin` to `RECOVERY` via Heimdall (`heimdall flash --KERNEL work/boot.img --RECOVERY work/clear_isorec.bin --no-reboot`), then boot into the **built-in Android 9 LineageOS 16.0 Recovery** (`Vol+ + Home + Power`).
+2. If not already on a 2 GiB `/system` layout, sideload `release/Lanchon-REPIT-2GB-System-GT-N7000.zip` (`Apply update → Apply from ADB`), then run **Factory reset → Format data / factory reset**.
+3. Flash **`out/oneui11-n7000-m3.zip`** (or `release/OneUI-1.1-Android9-GT-N7000-v1.0.zip`) via **Apply update → Apply from ADB** (`adb sideload out/oneui11-n7000-m3.zip`).
 4. Reboot.
    - First boot after `Format Data` runs synchronous pre-UI Cortex-A9 AOT `speed` compilation for all 32 core UI, SetupWizard, resident background, telephony, messaging, store, browser, weather, and microG packages during the `"Starting Android / Optimizing app X of Y"` screen (~12–15 minutes), so the system is 100% compiled and lag-free before SetupWizard/Home appears. Subsequent cold boots take ~54 seconds.
    - Colors are native `RGBA_8888` from frame #1 of the 25 FPS boot animation via Exynos 4210 FIMD hardware `S3CFB_WIN_CONFIG` (`WIN_RGB_ORDER_REVERSE`).

@@ -78,66 +78,57 @@ Running Samsung **One UI 1.1 (Android 9.0 Pie)** on the 2011 **Galaxy Note (`GT-
 
 | File | Purpose | Size | SHA-256 |
 |---|---|---|---|
-| **`OneUI-1.1-Android9-GT-N7000-v1.0.zip`** | Main flashable One UI 1.1 ROM (includes `/system`, `/vendor`, and `boot.img`) | 883 MiB | `a709d253561c5b2760342a1ae51cf639c63be9114e8668d14fa57c3deb54b17d` |
-| **`UNZIP-ME_Lanchon-REPIT-2GB-System-GT-N7000.zip`** | **Unzip once on PC first!** Contains `lanchon-repit-20170115-system=2G+wipe-data=max+wipe-sdcard=min+wipe+ext4-preload=min+wipe-n7000.zip` (wrapped so GitHub does not mangle `=` and `+` in the filename, which Lanchon RePIT parses at runtime) | 806 KiB | `cc9694a2136dd051f8091adf2b6b776ae2ae1baa48478747adecc14a21727b2f` |
-| *(inner RePIT zip after unzipping)* | `lanchon-repit-20170115-system=2G+wipe-data=max+wipe-sdcard=min+wipe+ext4-preload=min+wipe-n7000.zip` (`FACTORYFS=2 GiB`, `DATAFS=12.4 GiB` emulated storage, `UMS=8 MiB` ext4, `HIDDEN=8 MiB`) | 806 KiB | `25c76cf8eb92b2833f85dc512706f179be880aa8a77de745d297c13aef4e863f` |
-| **`boot.img`** | Patched One UI 1.1 kernel (`3.0.101`) + ramdisk + embedded Android 9 LineageOS 16.0 Recovery (`KERNEL` / `mmcblk0p5`, for Heimdall) | 7.63 MiB | `362d089ede4cb0493b6b69635c71d363de98ed2a80fbbc18fccf08e8013dee62` |
-| **`twrp-3.3.1-1-isorec-n7000.img`** | IsoRec TWRP 3.3.1-1 recovery image (`RECOVERY` / `mmcblk0p6`, required to run Lanchon RePIT via touch UI) | 5.68 MiB | `f6c5bb806b6e4e0754d5600f8c941a71fb3ffcb0b8cd1464bd1d06e4d1b57272` |
+| **`OneUI-1.1-Android9-GT-N7000-v1.0.zip`** | Main flashable One UI 1.1 ROM (includes `/system`, `/vendor`, and `boot.img` with built-in LineageOS 16.0 Recovery) | 883 MiB | `a709d253561c5b2760342a1ae51cf639c63be9114e8668d14fa57c3deb54b17d` |
+| **`Lanchon-REPIT-2GB-System-GT-N7000.zip`** | Custom 2 GiB `/system` (`FACTORYFS=2 GiB`, `DATAFS=12.4 GiB` emulated storage, `UMS=8 MiB` ext4, `HIDDEN=8 MiB`) Lanchon RePIT package patched for **direct `adb sideload` in the built-in LineageOS 16.0 Recovery** (embeds `repit-settings`, POSIX `sh` fixes, and static ARMv7 `busybox`) | 1.15 MiB | `1108639b83911fb83b11580d41c8577e107c311a12a51324737d76e42c02e5c1` |
+| **`boot.img`** | Patched One UI 1.1 kernel (`3.0.101`) + ramdisk + **built-in Android 9 LineageOS 16.0 Recovery** (with unauthenticated root ADB & `sys.usb.ffs.aio_compat=1`, for Heimdall `--KERNEL boot.img`) | 7.63 MiB | `362d089ede4cb0493b6b69635c71d363de98ed2a80fbbc18fccf08e8013dee62` |
+| **`clear_isorec.bin`** | 4 KiB zero image for `heimdall flash --RECOVERY clear_isorec.bin` to clear any legacy IsoRec recovery on `mmcblk0p6` so the device boots into the built-in Android 9 LineageOS 16.0 Recovery inside `boot.img` | 4.0 KiB | `ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7` |
 | **`OneUI-1.1-GT-N7000-Kernel-Odin.tar`** | Odin-flashable `.tar` (`AP`/`PDA` slot) wrapping `boot.img` as `zImage` for Windows users bootstrapping from Stock TouchWiz | 7.64 MiB | `3b0a53e2065122c91d06b5b2eb7be9e99be1ff045ca252e4070fca76a2c73df9` |
-| **`boot_n7000-twrp-3.3.1-1-isorec.zip`** | Recovery-flashable IsoRec TWRP 3.3.1-1 + LOS 16.0 kernel bundle (useful for Odin users installing IsoRec TWRP onto `mmcblk0p6` from embedded recovery before running RePIT) | 13.8 MiB | `01373f64a4ad8b292c4dc15c1cb4262b1bf0c2e36dddd58a9e7227d91a9cf24f` |
-| **`clear_isorec.bin`** | Optional 4 KiB zero image for `heimdall flash --RECOVERY clear_isorec.bin` to clear IsoRec `mmcblk0p6` and boot into the embedded Android 9 LineageOS Recovery (`adb sideload` friendly) | 4.0 KiB | `ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7` |
-| **`SHA256SUMS.txt`** | Plain-text SHA-256 manifest for all release files | 818 B | — |
+| **`SHA256SUMS.txt`** | Plain-text SHA-256 manifest for all release files | 466 B | — |
 
 ---
 
-## Installation Instructions
+## Installation Instructions (Using the Built-In LineageOS 16.0 Recovery)
 
-### Step 0 — Unzip the RePIT Archive on Your Computer
-Unzip **`UNZIP-ME_Lanchon-REPIT-2GB-System-GT-N7000.zip`** once on your PC to obtain:
-```text
-lanchon-repit-20170115-system=2G+wipe-data=max+wipe-sdcard=min+wipe+ext4-preload=min+wipe-n7000.zip
-```
-> **Important:** Keep that exact inner filename with `=` and `+` intact — Lanchon RePIT reads its partition parameters directly from its `.zip` filename.
+No external TWRP image is required: **`boot.img` already embeds a patched Android 9 LineageOS 16.0 Recovery** with modern USB ADB (`sys.usb.ffs.aio_compat=1`) and root ADB enabled out of the box (unlike legacy Android 5.1 IsoRec TWRP builds, which drop USB bulk transfers on modern ADB/xHCI hosts).
 
----
+### Step 1 — Bootstrap `boot.img` & Boot into LineageOS 16.0 Recovery
 
-### Step 1 — Bootstrap Kernel & IsoRec TWRP (Skip if You Already Have IsoRec TWRP + a 2 GiB `/system` Layout)
-
-#### Option A: Using Heimdall (Linux / macOS / Windows)
+#### Option A: Using Heimdall (Linux / macOS / Windows — Recommended)
 1. Boot `GT-N7000` into **Download Mode** (`Vol- + Home + Power`, then `Vol+` to confirm).
-2. Flash `boot.img` (`KERNEL`) and `twrp-3.3.1-1-isorec-n7000.img` (`RECOVERY`):
+2. Flash `boot.img` to `KERNEL` and `clear_isorec.bin` to `RECOVERY` (clearing any old IsoRec recovery on `mmcblk0p6` so the built-in LineageOS 16.0 Recovery boots):
    ```bash
-   heimdall flash --KERNEL boot.img --RECOVERY twrp-3.3.1-1-isorec-n7000.img --no-reboot
+   heimdall flash --KERNEL boot.img --RECOVERY clear_isorec.bin --no-reboot
    ```
-3. Hold `Power` (or re-insert the battery) and immediately hold **`Vol+ + Home + Power`** until **TWRP 3.3.1-1** appears.
+3. Hold `Power` until the screen turns off (or re-insert the battery) and immediately hold **`Vol+ + Home + Power`** until **LineageOS Recovery** appears.
 
-#### Option B: Using Odin on Windows (Coming from Stock Firmware)
+#### Option B: Using Odin on Windows (Coming from Stock TouchWiz Firmware)
 1. Boot into **Download Mode** (`Vol- + Home + Power` → `Vol+`).
 2. In Odin, load **`OneUI-1.1-GT-N7000-Kernel-Odin.tar`** into **`AP`** (or **`PDA`**), uncheck *Auto Reboot*, and click **Start**.
-3. Reboot directly into Recovery (**`Vol+ + Home + Power`**), which boots the embedded LineageOS Recovery, and flash **`boot_n7000-twrp-3.3.1-1-isorec.zip`** (via `Apply update` → `ADB sideload` or SD card), then *Reboot to Recovery* to enter **IsoRec TWRP 3.3.1-1**.
+   *(On stock firmware `RECOVERY` / `mmcblk0p6` has no IsoRec image, so `zImage` automatically boots into the built-in LineageOS 16.0 Recovery. If coming from a custom ROM that previously installed an IsoRec recovery on `mmcblk0p6`, clear it once via `dd if=/dev/zero of=/dev/block/mmcblk0p6 bs=4096 count=1` in root shell or use Heimdall Option A.)*
+3. Reboot directly into **LineageOS Recovery** (**`Vol+ + Home + Power`**).
 
 ---
 
 ### Step 2 — Repartition eMMC to 2 GiB `/system` + Emulated Storage (One-Time Only)
-> **Warning:** This wipes internal storage (`/sdcard`), `/data`, `/system`, and `/preload`. Back up `/efs` in TWRP first!
+> **Warning:** This wipes internal storage (`/sdcard`), `/data`, `/system`, and `/preload`. Back up `/efs` (`dd if=/dev/block/mmcblk0p1 of=/tmp/efs.img` + `adb pull /tmp/efs.img`) first!
 
-1. In **TWRP 3.3.1-1**, push or copy `lanchon-repit-20170115-system=2G+wipe-data=max+wipe-sdcard=min+wipe+ext4-preload=min+wipe-n7000.zip` to **`/tmp/`** (or place it on an external microSD card):
+1. In **LineageOS Recovery**, select **Apply update → Apply from ADB** and sideload the Lineage-Recovery-adapted 2 GiB RePIT package:
    ```bash
-   adb push "lanchon-repit-20170115-system=2G+wipe-data=max+wipe-sdcard=min+wipe+ext4-preload=min+wipe-n7000.zip" /tmp/
+   adb sideload Lanchon-REPIT-2GB-System-GT-N7000.zip
    ```
-2. In TWRP, tap **Install** → navigate to `/tmp` → flash `lanchon-repit-20170115-system=2G+wipe-data=max+wipe-sdcard=min+wipe+ext4-preload=min+wipe-n7000.zip`.
-   *(If flashing from microSD, the first flash copies RePIT to `/tmp` and exits with instructions to flash it again from `/tmp` — simply tap Install from `/tmp` to execute repartitioning.)*
-3. Once RePIT finishes (`2 GiB /system`, `12.4 GiB /data`), go to **Wipe** → **Format Data** → type `yes` (and wipe **Cache** / **Dalvik**).
+   *(If prompted with "Signature verification failed — Install anyway?", select **Yes**.)*
+2. Once RePIT completes (`FACTORYFS = 2048 MiB`, `DATAFS = 12692 MiB`), go back to the main recovery menu and select **Factory reset → Format data / factory reset → Format data** (and **Format cache partition**).
 
 ---
 
 ### Step 3 — Flash One UI 1.1 (`OneUI-1.1-Android9-GT-N7000-v1.0.zip`)
-1. In **TWRP** (via **Advanced → ADB Sideload** or from `/data` / microSD) — *or* in the embedded **LineageOS Recovery** (if you flashed `--RECOVERY clear_isorec.bin` for modern USB 3.0 `adb sideload` compatibility):
+1. In **LineageOS Recovery**, select **Apply update → Apply from ADB** and sideload the ROM:
    ```bash
    adb sideload OneUI-1.1-Android9-GT-N7000-v1.0.zip
    ```
-2. Tap **Reboot System**.
-3. Wait **~12–15 minutes** on first boot while *"Starting Android / Optimizing app X of 121"* completes pre-UI Cortex-A9 AOT compilation. Subsequent boots take under a minute.
+   *(Select **Yes** on the signature verification prompt.)*
+2. Select **Reboot system now**.
+3. Wait **~12–15 minutes** on first boot while *"Starting Android / Optimizing app X of 121"* completes pre-UI Cortex-A9 AOT compilation. Subsequent boots take **~54 seconds**.
 
 ---
 
