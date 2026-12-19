@@ -12,6 +12,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import struct
 import subprocess
 import tempfile
@@ -368,7 +369,7 @@ def main() -> None:
             fadvise_dontneed(sf.fileno())
         if ZIP_PATH.exists():
             ZIP_PATH.unlink()
-        os.replace(staged_zip, ZIP_PATH)
+        shutil.move(str(staged_zip), str(ZIP_PATH))
 
     zip_sha = sha256_file(ZIP_PATH)
     manifest["zip_path"] = str(ZIP_PATH)
