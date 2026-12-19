@@ -1,8 +1,9 @@
-# Raven: ensure /data/sec exists on clean wipe and auto-bind ShannonIms + Google Euicc on boot
+# Raven: ensure /data/sec exists on clean wipe, enable DSDS for eSIM, and auto-bind ShannonIms + Google Euicc on boot
 on post-fs-data
     mkdir /data/sec 0771 system system encryption=None
+    setprop persist.radio.multisim.config dsds
 
-service raven_ims_setup /system/bin/sh -c "/system/bin/cmd phone ims set-ims-service -s 0 -c -f 1 com.shannon.imsservice; /system/bin/cmd phone ims set-ims-service -s 0 -c -f 0 com.shannon.imsservice; /system/bin/cmd phone ims enable -s 0; /system/bin/pm disable com.samsung.euicc/.service.EuiccServiceImpl"
+service raven_ims_setup /system/bin/sh -c "/system/bin/cmd phone ims set-ims-service -s 0 -c -f 1 com.shannon.imsservice; /system/bin/cmd phone ims set-ims-service -s 0 -c -f 0 com.shannon.imsservice; /system/bin/cmd phone ims enable -s 0; /system/bin/pm disable com.samsung.euicc/.service.EuiccServiceImpl; /system/bin/pm disable-user --user 0 com.samsung.euicc; /system/bin/am force-stop com.samsung.euicc"
     user root
     group root
     seclabel u:r:su:s0

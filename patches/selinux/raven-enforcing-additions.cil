@@ -389,3 +389,13 @@
 (allow zygote system_data_file (dir (add_name write)))
 (allow zygote system_data_file (file (create write)))
 (allow zygote vendor_default_prop (file (getattr map open read)))
+
+;; Developer Options: Settings (system_app) accesses logpersistd properties when ro.debuggable=1
+(allow system_app logpersistd_logging_prop (property_service (set)))
+(allow system_app logpersistd_logging_prop (file (read open getattr map)))
+
+;; Wireless PowerShare (p9221/p9412 rtx sysfs) for BatteryService and ISehHealth extension
+(allow system_server sysfs_wlc (dir (search read open getattr)))
+(allow system_server sysfs_wlc (file (read write open getattr)))
+(allow hal_health_default sysfs_wlc (dir (search read open getattr)))
+(allow hal_health_default sysfs_wlc (file (read open getattr)))
