@@ -17,6 +17,7 @@ DONOR_SYS = os.path.join(ROOT, "donor/extracted/system")
 DONOR_UPDATER = os.path.join(ROOT, "donor/extracted/META-INF/com/google/android/updater-script")
 SHIM_OUT = os.path.join(ROOT, "shims/out")
 ARMV8_EMU_KO = os.path.join(ROOT, "patches/armv8_emu/armv8_emu.ko")
+N7000_FLASH_KO = os.path.join(ROOT, "patches/flash_drv/n7000_flash.ko")
 PATCHED_LIBMALI = os.path.join(ROOT, "patches/mali_fix/libMali.so")
 PATCHED_SERVICES_JAR = os.path.join(ROOT, "patches/sigspoof/services.jar")
 MICROG_DIR = os.path.join(ROOT, "patches/microg")
@@ -218,6 +219,7 @@ DONOR_VENDOR_HAL_FILES = [
     "vendor/etc/r_submix_audio_policy_configuration.xml",
     "vendor/etc/usb_audio_policy_configuration.xml",
     "vendor/etc/default_volume_tables.xml",
+    "vendor/lib/hw/android.hardware.memtrack@1.0-impl.so",
 ]
 
 VENDOR_MANIFEST_EXTRA_HALS = """    <hal format="hidl">
@@ -392,10 +394,20 @@ VENDOR_MANIFEST_EXTRA_HALS = """    <hal format="hidl">
             <instance>legacy/0</instance>
         </interface>
     </hal>
+    <hal format="hidl">
+        <name>android.hardware.memtrack</name>
+        <transport arch="32">passthrough</transport>
+        <version>1.0</version>
+        <interface>
+            <name>IMemtrack</name>
+            <instance>default</instance>
+        </interface>
+    </hal>
 """
 
 N7000_POSTBOOT_SH = """#!/system/bin/sh
-# One-time first-boot defaults (animations 0.5x, haptic/touchkey LED, Device Care disabled by default)
+# One-time first-boot defaults (animations 0.5x, haptic/touchkey LED, Device Care & EasyMode widget disabled by default)
+# Core AOT 'speed' compilation now runs synchronously before UI startup via PackageManagerService.performDexOptUpgrade().
 if [ "$(getprop sys.boot_completed)" = "1" ] && [ ! -f /data/system/.n7000_tuned ]; then
     settings put global window_animation_scale 0.5 >/dev/null 2>&1
     settings put global transition_animation_scale 0.5 >/dev/null 2>&1
@@ -403,11 +415,12 @@ if [ "$(getprop sys.boot_completed)" = "1" ] && [ ! -f /data/system/.n7000_tuned
     settings put system haptic_feedback_enabled 1 >/dev/null 2>&1
     settings put system button_key_light 1500 >/dev/null 2>&1
     pm disable-user --user 0 com.samsung.android.lool >/dev/null 2>&1
+    pm disable-user --user 0 com.sec.android.widgetapp.easymodecontactswidget >/dev/null 2>&1
     touch /data/system/.n7000_tuned 2>/dev/null
 fi
 """
 
-INIT_SAMSUNG_N7000_RC = """# One UI 1.1 data directory, 1 GB RAM LMK/zRAM, and first-boot tuning for GT-N7000
+INIT_SAMSUNG_N7000_RC = """# One UI 1.1 data directory, 1 GB RAM LMK/zRAM, eMMC ROW scheduler, and first-boot tuning for GT-N7000
 
 service n7000_postboot /system/bin/n7000_postboot.sh
     class late_start
@@ -418,16 +431,22 @@ service n7000_postboot /system/bin/n7000_postboot.sh
     disabled
 
 on boot
+    exec - root root -- /sbin/busybox_dbg insmod /system/vendor/lib/modules/n7000_flash.ko
+    chown system camera /sys/class/camera/flash/rear_flash
+    chmod 0664 /sys/class/camera/flash/rear_flash
     write /proc/sys/vm/swappiness 100
     write /proc/sys/vm/page-cluster 0
     write /sys/module/lowmemorykiller/parameters/minfree 2048,4096,6144,8192,12288,16384
     write /sys/power/pm_async 0
+    write /sys/block/mmcblk0/queue/scheduler row
 
 on property:sys.boot_completed=1
+    stop oneui_bootlog
     write /proc/sys/vm/swappiness 100
     write /proc/sys/vm/page-cluster 0
     write /sys/module/lowmemorykiller/parameters/minfree 2048,4096,6144,8192,12288,16384
     write /sys/power/pm_async 0
+    write /sys/block/mmcblk0/queue/scheduler row
     write /sys/block/mmcblk0/queue/read_ahead_kb 128
     write /sys/devices/system/cpu/cpufreq/pegasusq/up_threshold 70
     write /sys/devices/system/cpu/cpufreq/pegasusq/freq_step 30
@@ -498,6 +517,12 @@ N7000_BUILD_PROP_OVERRIDES = [
     ("dalvik.vm.isa.arm.features", "default"),
     ("dalvik.vm.heapgrowthlimit", "96m"),
     ("dalvik.vm.heapsize", "256m"),
+    ("dalvik.vm.boot-dex2oat-threads", "2"),
+    ("dalvik.vm.dex2oat-threads", "2"),
+    ("dalvik.vm.dex2oat-Xmx", "256m"),
+    ("dalvik.vm.dex2oat-minidebuginfo", "false"),
+    ("pm.dexopt.first-boot", "quicken"),
+    ("pm.dexopt.boot", "quicken"),
     ("ro.config.dha_lmk_scale", "0.35"),
     ("ro.config.dha_cached_max", "6"),
     ("ro.config.dha_empty_max", "8"),
@@ -805,6 +830,8 @@ def stage_hybrid() -> int:
     copy_entry(os.path.join(SHIM_OUT, "libwpa_bcmdhd_fix.so"), os.path.join(HYBRID_SYS, "vendor/lib/libwpa_bcmdhd_fix.so"))
     # Install custom GT-N7000 lights HAL (fixes Samsung ISecLight 0..255 backlight scale + cypress-touchkey LED).
     copy_entry(os.path.join(SHIM_OUT, "lights.smdk4210.so"), os.path.join(HYBRID_SYS, "vendor/lib/hw/lights.smdk4210.so"))
+    # Install lightweight GT-N7000 memtrack HAL (eliminates system_server memtrack load error bursts).
+    copy_entry(os.path.join(SHIM_OUT, "memtrack.smdk4210.so"), os.path.join(HYBRID_SYS, "vendor/lib/hw/memtrack.smdk4210.so"))
     # Install RIL OEM request filter wrapper (prevents 2012 libsec-ril.so SIGSEGV on Pie OEM SIM phonebook 10007..10011).
     copy_entry(os.path.join(SHIM_OUT, "libsecril-n7000.so"), os.path.join(HYBRID_SYS, "vendor/lib/libsecril-n7000.so"))
     # Install GT-N7000 audio_policy_configuration.xml (44100 Hz primary + Earpiece + Speaker + Headset + BT SCO).
@@ -830,10 +857,14 @@ def stage_hybrid() -> int:
         f.write("#!/system/bin/sh\nexport LD_PRELOAD=/vendor/lib/libwpa_bcmdhd_fix.so\nexec /vendor/bin/hw/wpa_supplicant.real \"$@\"\n")
     os.chmod(wpa_bin, 0o755)
 
-    # Install ARMv7VE/ARMv8-A32 kernel instruction emulator LKM (auto-loaded on post-fs by boot.img).
+    # Install ARMv7VE/ARMv8-A32 kernel instruction emulator LKM (auto-loaded on post-fs by boot.img)
+    # and MAX8997 5-level torch brightness LKM (auto-loaded on boot by init.samsung_n7000.rc).
     if not os.path.isfile(ARMV8_EMU_KO):
         raise FileNotFoundError(f"Missing compiled kernel module: {ARMV8_EMU_KO}")
+    if not os.path.isfile(N7000_FLASH_KO):
+        raise FileNotFoundError(f"Missing compiled kernel module: {N7000_FLASH_KO}")
     copy_entry(ARMV8_EMU_KO, os.path.join(HYBRID_SYS, "vendor/lib/modules/armv8_emu.ko"))
+    copy_entry(N7000_FLASH_KO, os.path.join(HYBRID_SYS, "vendor/lib/modules/n7000_flash.ko"))
 
     # Patch vendor manifest & vendor fingerprint.
     patch_vendor_manifest(os.path.join(HYBRID_SYS, "vendor/manifest.xml"))
@@ -954,6 +985,7 @@ def stage_hybrid() -> int:
         "etc/vintf/manifest.xml",
         "vendor/manifest.xml",
         "vendor/lib/modules/armv8_emu.ko",
+        "vendor/lib/modules/n7000_flash.ko",
         "vendor/bin/hw/android.hardware.health@2.0-service.samsung",
         "vendor/bin/hw/vendor.samsung.hardware.light@2.0-service",
         "vendor/lib/hw/vendor.samsung.hardware.light@2.0-impl.so",
@@ -963,6 +995,8 @@ def stage_hybrid() -> int:
         "vendor/bin/hw/android.hardware.gnss@1.0-service.exynos5410",
         "vendor/lib/hw/android.hardware.gnss@1.0-impl.so",
         "vendor/bin/hw/android.hardware.keymaster@3.0-service",
+        "vendor/lib/hw/android.hardware.memtrack@1.0-impl.so",
+        "vendor/lib/hw/memtrack.smdk4210.so",
         "vendor/lib/libril.so",
         "vendor/lib/libsecril-shim.so",
         "bin/n7000_postboot.sh",

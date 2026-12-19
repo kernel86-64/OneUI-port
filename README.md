@@ -16,7 +16,7 @@ Hybrid port of **Samsung One UI 1.1 (Android 9.0 Pie)** onto the 2011 **Samsung 
 | **Wi-Fi (bcmdhd) + Internet** | Working | Donor `netd` + [`libnetd_sec_shim.c`](shims/libnetd_sec_shim.c) + [`libwpa_bcmdhd_fix.c`](shims/libwpa_bcmdhd_fix.c) (defers PTK `NEW_KEY`/`SET_KEY` until after EAPOL 4/4 TX) |
 | **3G/HSDPA SIM, Voice & Mobile Data** | Working | [`libsecril_n7000_wrap.c`](shims/libsecril_n7000_wrap.c) wraps `libsecril-shim.so`: blocks crashing OEM SIM requests `10007..10011`, pads/sanitizes `SignalStrength` (`0x50` B + `signalBar` `0..4`), normalizes `DATA_REGISTRATION_STATE` |
 | **Audio (Speaker, Earpiece, Mic, 48 kHz Ringtones)** | Working | [`audio_policy_configuration.xml`](patches/audio/audio_policy_configuration.xml) at 48 kHz (matches Samsung `AudioFlinger`), base `media_codecs*.xml`, authentic 2011 `Over_the_Horizon_2011.ogg` |
-| **Camera & Torch** | Working | `camera.provider@2.4` passthrough (`legacy/0`) + `FilterProvider` |
+| **Camera & 5-Level Torch** | Working | `camera.provider@2.4` passthrough (`legacy/0`) + `FilterProvider` + [`n7000_flash.ko`](patches/flash_drv/n7000_flash.c) (`/sys/class/camera/flash/rear_flash` driving MAX8997 PMIC 16-step `15.6..250 mA` current DAC across all 5 One UI levels) |
 | **Brightness 1:1 & Touchkey LEDs** | Working | Custom [`lights_n7000.c`](shims/lights_n7000.c) (`HMI` HAL) + `PowerManagerService` `DIRTY_USER_ACTIVITY` patch |
 | **Vibrator & Haptics** | Working | `VibratorService.smali` direct sysfs `/sys/class/timed_output/vibrator/enable` |
 | **Bluetooth & Proximity Sensor** | Working | Base HALs + `Telecom` earpiece routing |
@@ -46,6 +46,7 @@ Hybrid port of **Samsung One UI 1.1 (Android 9.0 Pie)** onto the 2011 **Samsung 
 │   ├── libnetd_sec_shim.c     # Stubs Samsung-specific netd symbols
 │   ├── libwpa_bcmdhd_fix.c    # Defers nl80211 PTK install past EAPOL 4/4 for bcmdhd
 │   ├── lights_n7000.c         # 1:1 ISecLight brightness + cypress-touchkey LED HAL
+│   ├── memtrack_n7000.c       # Lightweight passthrough memtrack HAL 1.0
 │   ├── libsecril_n7000_wrap.c # RIL wrapper (SIM, 3G/HSDPA data, signal bars, UBSan guard)
 │   ├── libshim_oneui_gui.c    # libgui.so symbol shim
 │   └── build_shim.py          # Builds libgui.so + renamed libgu0.so
@@ -54,6 +55,7 @@ Hybrid port of **Samsung One UI 1.1 (Android 9.0 Pie)** onto the 2011 **Samsung 
     ├── audio/                 # 48 kHz audio_policy_configuration.xml + Over_the_Horizon_2011.ogg
     ├── aurora/                # privapp-permissions-com.aurora.services.xml
     ├── bootlog/               # Early boot logger service
+    ├── flash_drv/             # MAX8997 5-level torch brightness kernel module (n7000_flash.c / .ko)
     ├── mali_fix/              # patch_libmali.py (Mali-400 ColorFade NULL deref fix)
     ├── overlays/              # generate_pureblack_overlays.py (37 PureBlack RROs + WebView + power_profile)
     ├── sigspoof/              # Patched services.jar + PATCHES.md

@@ -1,6 +1,6 @@
 # `services.jar` Smali Patches
 
-`patches/sigspoof/services.jar` is the deodexed donor `SM-J730FM` (`J730FMXXU5CSEE`) `services.jar` with five targeted smali patches applied:
+`patches/sigspoof/services.jar` is the deodexed donor `SM-J730FM` (`J730FMXXU5CSEE`) `services.jar` with six targeted smali patches applied:
 
 1. **microG Signature Spoofing** (`classes2.dex`: `com/android/server/pm/PackageManagerService.smali`)
    - Hooks `generatePackageInfo(...)` so packages holding `android.permission.FAKE_PACKAGE_SIGNATURE` with `<meta-data android:name="fake-signature" android:value="..." />` receive the spoofed signing certificate (required by microG `GmsCore`).
@@ -18,3 +18,7 @@
 
 5. **Stop 5-Second Reconnect Loops to Debloated Knox/AT Daemons** (`classes.dex`: `SatsService$AtCmdHandler.smali`, `DirEncryptService.smali`; `classes2.dex`: `sdp/util/DaemonConnector.smali`)
    - Prevents `SatsServiceData`, `DirEncryptConnector` (`dir_enc_report`), and Knox SDP `DaemonConnector` from spinning infinite 5-second socket reconnect/exception loops in `system_server`.
+
+6. **Synchronous Pre-UI First-Boot AOT `speed` Compilation** (`classes2.dex`: `com/android/server/pm/PackageManagerService.smali`)
+   - In `updatePackagesIfNeeded()`, keeps `mOnBootDexOpt = false` so `installd` compiles one package at a time (`dalvik.vm.boot-dex2oat-threads=2`) instead of spawning two concurrent `dex2oat` processes that risk OOM on 771 MiB RAM.
+   - In `performDexOptUpgrade(...)`, routes `DexoptOptions` creation through `createBootDexoptOptions(...)`, compiling all 32 core UI, SetupWizard, resident background, telephony, messaging, store, browser, weather, and microG packages to native Cortex-A9 `"speed"` during the pre-UI `"Starting Android / Optimizing app X of Y"` boot dialog before the home screen or SetupWizard appears.

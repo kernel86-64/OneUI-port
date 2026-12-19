@@ -111,7 +111,7 @@ python3 scripts/check_elf.py
    This produces `work/boot.img` (<= 8 MiB, safe for the GT-N7000 `KERNEL` partition).
 
 ### Rebuilding `armv8_emu.ko` (Optional)
-A prebuilt `patches/armv8_emu/armv8_emu.ko` matching the `lineage-16.0-20210211-UNOFFICIAL-n7000` kernel (`3.0.101-hikuii597-ge604934cd02`) is already included. Full source (`armv8_emu.c`, `emu_core.h`, `test_host.c`) is in `patches/armv8_emu/` if you compile against a different Exynos 4210 kernel tree.
+A prebuilt `patches/armv8_emu/armv8_emu.ko` (ARMv8-on-ARMv7 instruction emulator) and `patches/flash_drv/n7000_flash.ko` (MAX8997 5-level One UI torch brightness driver exposing `/sys/class/camera/flash/rear_flash`) matching the `lineage-16.0-20210211-UNOFFICIAL-n7000` kernel (`3.0.101-hikuii597-ge604934cd02`) are already included. Full source is in `patches/armv8_emu/` and `patches/flash_drv/` (`./patches/flash_drv/build.sh` rebuilds `n7000_flash.ko` with Clang).
 
 ---
 
@@ -123,9 +123,9 @@ A prebuilt `patches/armv8_emu/armv8_emu.ko` matching the `lineage-16.0-20210211-
 2. Wipe **System**, **Cache**, **Dalvik/ART Cache** (and **Data** on a clean install).
 3. Flash **`out/oneui11-n7000-m3.zip`** via TWRP (`adb sideload out/oneui11-n7000-m3.zip` or from SD card).
 4. Reboot.
-   - First boot takes ~2–3 minutes (ART compilation); subsequent cold boots take ~65 seconds.
-   - During the first few seconds of boot animation, red and blue channels are swapped until `n7000_colorfix` applies the `SurfaceFlinger 1015` BGRA→RGBA color matrix.
-   - On first boot, `n7000_colorfix.sh` automatically applies 0.5x animations, haptic feedback, 1.5 s touchkey LED timeout, and disables `Device Care` (`com.samsung.android.lool`) to save ~48 MiB RAM (can be re-enabled via `pm enable com.samsung.android.lool`).
+   - First boot after `Format Data` runs synchronous pre-UI Cortex-A9 AOT `speed` compilation for all 32 core UI, SetupWizard, resident background, telephony, messaging, store, browser, weather, and microG packages during the `"Starting Android / Optimizing app X of Y"` screen (~12–15 minutes), so the system is 100% compiled and lag-free before SetupWizard/Home appears. Subsequent cold boots take ~54 seconds.
+   - Colors are native `RGBA_8888` from frame #1 of the 25 FPS boot animation via Exynos 4210 FIMD hardware `S3CFB_WIN_CONFIG` (`WIN_RGB_ORDER_REVERSE`).
+   - On first boot completion, `n7000_postboot.sh` automatically applies 0.5x animations, haptic feedback, 1.5 s touchkey LED timeout, and disables `Device Care` (`com.samsung.android.lool`) and `EasyModeContactsWidget` by default (can be re-enabled via `pm enable`), while `init.samsung_n7000.rc` switches `mmcblk0` to the `row` scheduler and stops early `oneui_bootlog` disk writes.
 
 ---
 
@@ -136,4 +136,4 @@ A prebuilt `patches/armv8_emu/armv8_emu.ko` matching the `lineage-16.0-20210211-
 - **Never write `/sys/class/lcd/panel/lcd_power` from `lights.smdk4210.so`** — `gralloc.exynos4.so` manages `s6e8aa0` power via `FBIOBLANK`; racing `lcd_power` against `s3cfb`/MIPI-DSI suspend causes random screen-off hangs (SoD).
 - **Never exceed 8 MiB** on `boot.img` / `KERNEL` or `RECOVERY` partitions on GT-N7000.
 - **Audio pitch:** Donor Samsung `AudioFlinger` mixes at `48000 Hz` via `AudioEffectStage`; `patches/audio/audio_policy_configuration.xml` forces `48000 Hz` on `audio.primary.exynos4.so` to match 1:1.
-- **`services.jar` patches:** See [`patches/sigspoof/PATCHES.md`](patches/sigspoof/PATCHES.md) for the exact 4 smali edits inside `patches/sigspoof/services.jar`.
+- **`services.jar` patches:** See [`patches/sigspoof/PATCHES.md`](patches/sigspoof/PATCHES.md) for the exact 6 smali edits inside `patches/sigspoof/services.jar`.

@@ -50,6 +50,7 @@ def main() -> int:
         ("libnetd_sec_shim.c", "libnetd_sec_shim.so", []),
         ("libwpa_bcmdhd_fix.c", "libwpa_bcmdhd_fix.so", ["-ldl", "-llog"]),
         ("lights_n7000.c", "lights.smdk4210.so", ["-llog"]),
+        ("memtrack_n7000.c", "memtrack.smdk4210.so", []),
         ("libsecril_n7000_wrap.c", "libsecril-n7000.so", ["-ldl", "-llog"]),
     ]
 
