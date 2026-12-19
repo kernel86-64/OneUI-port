@@ -11,7 +11,7 @@
    - Lacks ARMv8-A 32-bit instructions (`SDIV`/`UDIV`, `VRINT*`, `VCVT*`, `LDAEX`/`STLEX`, `SEVL`) used by donor binaries compiled for Cortex-A53/A15.
    - Solved via out-of-tree kernel module `patches/armv8_emu/armv8_emu.ko` using `register_undef_hook()` in Linux 3.0.101.
 2. **GPU & Display (Mali-400 MP4 GLES 2.0 + `s3cfb` + `s6e8aa0` AMOLED):**
-   - `s3cfb` expects BGRA byte order while donor `SurfaceFlinger` outputs RGBA → fixed via `SurfaceFlinger 1015` R↔B swap matrix in `n7000_colorfix.sh`.
+   - Base `/system/lib/hw/hwcomposer.exynos4.so` drives `s3cfb` via `S3CFB_WIN_CONFIG`, which natively programs Exynos 4210 FIMD hardware register `WIN_RGB_ORDER(win) = WIN_RGB_ORDER_REVERSE (0x800)` at `0x11c02020` for `HAL_PIXEL_FORMAT_RGBA_8888` from the very first frame (including bootanimation, zero GPU color-matrix overhead).
    - Mali-400 `libMali.so` crashes with NULL `ANativeWindowBuffer` during `ColorFade` EGL teardown → fixed via binary guard in `patches/mali_fix/patch_libmali.py`.
    - Base `/system/lib/hw/hwcomposer.exynos4.so` (adapted via `HWC2On1Adapter`) is mandatory so `SurfaceFlinger::setPowerMode` invokes `ioctl(fb0, FBIOBLANK, FB_BLANK_POWERDOWN)` — powering down `s6e8aa0`, `s3cfb`/MIPI-DSI, `mxt540e` touchscreen, `sec_touchkey`, `wacom_i2c`, `bcmdhd` suspend filters, and `pegasusq` `CPU1` hotplug before offline `PM_SUSPEND_MEM` cuts `VMIPI`/touchkey LDOs (`libhwc2onfbadapter.so`'s `setPowerMode` is a no-op). `lights.smdk4210.so` only writes `/sys/class/backlight/panel/brightness` and `/sys/class/sec/sec_touchkey/brightness`.
 3. **Partitions & `/vendor`:**
@@ -21,7 +21,7 @@
    - Configured with 512 MiB zRAM (`swappiness=100`, `page-cluster=0`), tuned LMK `minfree`, debloated Knox/Bixby/OMC, Device Care (`com.samsung.android.lool`) disabled by default, and responsive `pegasusq` tuning.
 
 ## 3. Completed Milestones
-- **M1 (Boot & Graphics):** `repack_boot.py` LZMA `boot.img` repack, `armv8_emu.ko` auto-load, `libMali.so` ColorFade fix, `SurfaceFlinger` R↔B color fix, `libgui.so` / `libgu0.so` shim.
+- **M1 (Boot & Graphics):** `repack_boot.py` LZMA `boot.img` repack, `armv8_emu.ko` auto-load, `libMali.so` ColorFade fix, native FIMD `WIN_RGB_ORDER` hardware `RGBA_8888` via `hwcomposer.exynos4.so`, `libgui.so` / `libgu0.so` shim.
 - **M2 (Core Hardware & Connectivity):**
   - Wi-Fi `bcmdhd` + `netd` (`libnetd_sec_shim.so`, `libwpa_bcmdhd_fix.so` deferring PTK past EAPOL 4/4).
   - 3G/HSDPA SIM, voice & mobile data (`libsecril-n7000.so` wrapping `libsecril-shim.so`).

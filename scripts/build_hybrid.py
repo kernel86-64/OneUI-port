@@ -394,16 +394,7 @@ VENDOR_MANIFEST_EXTRA_HALS = """    <hal format="hidl">
     </hal>
 """
 
-N7000_COLORFIX_SH = """#!/system/bin/sh
-# Fix Exynos 4210 s3cfb BGRA (r=16:8, b=0:8) vs SurfaceFlinger RGBA byte order
-for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
-    if /system/bin/service check SurfaceFlinger 2>/dev/null | grep -q "found"; then
-        /system/bin/service call SurfaceFlinger 1015 i32 1 f 0 f 0 f 1 f 0 f 0 f 1 f 0 f 0 f 1 f 0 f 0 f 0 f 0 f 0 f 0 f 1 >/dev/null 2>&1
-        break
-    fi
-    sleep 1
-done
-
+N7000_POSTBOOT_SH = """#!/system/bin/sh
 # One-time first-boot defaults (animations 0.5x, haptic/touchkey LED, Device Care disabled by default)
 if [ "$(getprop sys.boot_completed)" = "1" ] && [ ! -f /data/system/.n7000_tuned ]; then
     settings put global window_animation_scale 0.5 >/dev/null 2>&1
@@ -416,18 +407,15 @@ if [ "$(getprop sys.boot_completed)" = "1" ] && [ ! -f /data/system/.n7000_tuned
 fi
 """
 
-INIT_SAMSUNG_N7000_RC = """# One UI 1.1 data directory, 1 GB RAM LMK/zRAM, and s3cfb R<->B color fix for GT-N7000
+INIT_SAMSUNG_N7000_RC = """# One UI 1.1 data directory, 1 GB RAM LMK/zRAM, and first-boot tuning for GT-N7000
 
-service n7000_colorfix /system/bin/n7000_colorfix.sh
-    class main
+service n7000_postboot /system/bin/n7000_postboot.sh
+    class late_start
     user root
     group root
     seclabel u:r:init:s0
     oneshot
     disabled
-
-on property:init.svc.surfaceflinger=running
-    start n7000_colorfix
 
 on boot
     write /proc/sys/vm/swappiness 100
@@ -445,7 +433,7 @@ on property:sys.boot_completed=1
     write /sys/devices/system/cpu/cpufreq/pegasusq/freq_step 30
     write /sys/devices/system/cpu/cpufreq/pegasusq/io_is_busy 1
     write /sys/devices/system/cpu/cpufreq/pegasusq/cpu_up_rate 5
-    start n7000_colorfix
+    start n7000_postboot
 
 on post-fs-data
     mkdir /data/log 0775 system log
@@ -544,6 +532,8 @@ N7000_BUILD_PROP_OVERRIDES = [
     ("ro.securestorage.support", "false"),
     ("ro.config.dmverity", "false"),
     ("ro.config.kap", "false"),
+    ("boot.fps", "25"),
+    ("shutdown.fps", "25"),
 ]
 
 FLOATING_FEATURE_PATCHES = {
@@ -941,14 +931,14 @@ def stage_hybrid() -> int:
             if ovr_apk.startswith("N7000PureBlack") and ovr_apk.endswith(".apk"):
                 copy_entry(os.path.join(ovr_out, ovr_apk), os.path.join(HYBRID_SYS, "vendor/overlay", ovr_apk))
 
-    # 4. Write init.samsung_n7000.rc, n7000_colorfix.sh, build.prop, and patch floating_feature.xml.
+    # 4. Write init.samsung_n7000.rc, n7000_postboot.sh, build.prop, and patch floating_feature.xml.
     with open(os.path.join(HYBRID_SYS, "etc/init/init.samsung_n7000.rc"), "w", encoding="utf-8", newline="\n") as f:
         f.write(INIT_SAMSUNG_N7000_RC)
 
-    colorfix_path = os.path.join(HYBRID_SYS, "bin/n7000_colorfix.sh")
-    with open(colorfix_path, "w", encoding="utf-8", newline="\n") as f:
-        f.write(N7000_COLORFIX_SH)
-    os.chmod(colorfix_path, 0o755)
+    postboot_path = os.path.join(HYBRID_SYS, "bin/n7000_postboot.sh")
+    with open(postboot_path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(N7000_POSTBOOT_SH)
+    os.chmod(postboot_path, 0o755)
 
     prop_text = build_prop_content(os.path.join(DONOR_SYS, "build.prop"))
     with open(os.path.join(HYBRID_SYS, "build.prop"), "w", encoding="utf-8", newline="\n") as f:
@@ -975,7 +965,7 @@ def stage_hybrid() -> int:
         "vendor/bin/hw/android.hardware.keymaster@3.0-service",
         "vendor/lib/libril.so",
         "vendor/lib/libsecril-shim.so",
-        "bin/n7000_colorfix.sh",
+        "bin/n7000_postboot.sh",
         "etc/init/samsung_overlays.rc",
         "etc/init/ril_serial.rc",
         "etc/init/init.samsung_n7000.rc",
