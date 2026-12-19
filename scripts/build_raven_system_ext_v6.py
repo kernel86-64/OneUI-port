@@ -26,7 +26,7 @@ def main() -> None:
         "etc/build.prop": (
             ROOT / "out/patches/raven-shannon-ims-v1/system_ext_build.prop",
             "1c3866f06dcf10d63af117360eda3ad7b8381c4fcd7c10cb29d55148d96f1812",
-            "e7e8b98f1166475ae43d3548ae9f1d0f5bd8bf8d571331769fa0c559fbf1abb6",
+            "18bbcea6a12bc87e8fee100045a42dbd958872b867a1676e9c50bb2a22fc4caa",
         ),
     }
     sys_cur = ROOT / "out/repacked/system-raven-slim-enforcing-v12.img"

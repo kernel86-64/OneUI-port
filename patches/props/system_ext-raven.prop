@@ -1,0 +1,6 @@
+# Raven: enable DSDS by default so eSIM slot 2 + EID + IMEI 2 work after clean wipe
+persist.radio.multisim.config=dsds
+# Raven: prevent AbstractLogpersistPreferenceController -> SystemPropPoker infinite loop in Developer Options when ro.debuggable=1
+logd.logpersistd.enable=true
+# Raven: prevent KnoxGuard30 Utils.getStringSystemProperty("ro.boot.kg.bit") 5x100ms sleep on every OemUnlockPreferenceController check
+ro.boot.kg.bit=00
