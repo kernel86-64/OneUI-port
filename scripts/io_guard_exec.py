@@ -36,11 +36,11 @@ def main():
     aggregate = (parent / 'io.max').read_text()
     aggregate_fields = next((dict(token.split('=', 1) for token in line.split()[1:])
                             for line in aggregate.splitlines() if line.split()[0] == major_minor), {})
-    if aggregate_fields.get('rbps') != '80000000' or aggregate_fields.get('wbps') != '70000000':
+    if aggregate_fields.get('rbps') != '320000000' or aggregate_fields.get('wbps') != '120000000':
         raise RuntimeError('Aggregate project I/O limits missing; refusing unlimited execution')
     print('RAVEN_IO_GUARD=' + json.dumps({'device': args.device, 'cgroup': cgroup,
           'read_bytes_per_second': args.read_bytes, 'write_bytes_per_second': args.write_bytes,
-          'aggregate_read_bytes_per_second': 80000000, 'aggregate_write_bytes_per_second': 70000000}), flush=True)
+          'aggregate_read_bytes_per_second': 320000000, 'aggregate_write_bytes_per_second': 120000000}), flush=True)
     os.execvpe(command[0], command, os.environ)
 
 

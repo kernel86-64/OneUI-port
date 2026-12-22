@@ -35,9 +35,12 @@ constexpr int32_t kSehHealthVersion = 1;
 
 constexpr const char* kRtxPath = "/sys/class/power_supply/wireless/device/rtx";
 constexpr const char* kRtxConnectedPath = "/sys/class/power_supply/wireless/device/is_rtx_connected";
+constexpr const char* kContaminantStatusPath =
+    "/sys/devices/platform/10d50000.hsi2c/i2c-12/12-0025/contaminant_detection_status";
 
 constexpr int32_t kTxEventEnabled = 0x1;
 constexpr int32_t kTxEventRxConnected = 0x2;
+constexpr int32_t kBattEventWaterInConnector = 0x1;
 
 constexpr transaction_code_t kTxGetInterfaceVersion = 16777215;
 constexpr transaction_code_t kTxGetInterfaceHash = 16777214;
@@ -70,6 +73,7 @@ struct SehInlineFields {
     int32_t level;
     int32_t mv;
     int32_t temp;
+    int32_t battery_event;
     int32_t tx_event;
     int32_t present;
     int32_t power_sharing_online;
@@ -118,6 +122,16 @@ void read_powershare_state(int32_t* power_sharing_online, int32_t* tx_event) {
 
     *power_sharing_online = tx_enabled ? 1 : 0;
     *tx_event = (tx_enabled ? kTxEventEnabled : 0) | (rx_connected ? kTxEventRxConnected : 0);
+}
+
+int32_t read_battery_event() {
+    char buf[32];
+    if (read_sysfs_trimmed(kContaminantStatusPath, buf, sizeof(buf))) {
+        if (buf[0] == '1') {
+            return kBattEventWaterInConnector;
+        }
+    }
+    return 0;
 }
 
 SehInlineFields peek_health_fields(const AParcel* in, int32_t pos0, int32_t size) {
@@ -172,6 +186,7 @@ SehInlineFields peek_health_fields(const AParcel* in, int32_t pos0, int32_t size
     }
 
     read_powershare_state(&fields.power_sharing_online, &fields.tx_event);
+    fields.battery_event = read_battery_event();
     return fields;
 }
 
@@ -229,6 +244,7 @@ binder_status_t query_and_push_health(bool only_if_changed) {
 
     SehInlineFields inline_fields = peek_health_fields(hi_out, pos0, hi_bytes);
     bool tx_changed = false;
+    bool water_changed = false;
     if (only_if_changed) {
         bool same = false;
         pthread_mutex_lock(&g_lock);
@@ -236,6 +252,7 @@ binder_status_t query_and_push_health(bool only_if_changed) {
             same = true;
         } else {
             tx_changed = (!g_has_last_fields || g_last_fields.tx_event != inline_fields.tx_event);
+            water_changed = (!g_has_last_fields || g_last_fields.battery_event != inline_fields.battery_event);
             g_last_fields = inline_fields;
             g_has_last_fields = true;
         }
@@ -248,6 +265,7 @@ binder_status_t query_and_push_health(bool only_if_changed) {
     } else {
         pthread_mutex_lock(&g_lock);
         tx_changed = (!g_has_last_fields || g_last_fields.tx_event != inline_fields.tx_event);
+        water_changed = (!g_has_last_fields || g_last_fields.battery_event != inline_fields.battery_event);
         g_last_fields = inline_fields;
         g_has_last_fields = true;
         pthread_mutex_unlock(&g_lock);
@@ -257,6 +275,11 @@ binder_status_t query_and_push_health(bool only_if_changed) {
         __android_log_print(ANDROID_LOG_INFO, kLogTag,
                             "PowerShare state: tx_event=0x%x online=%d",
                             inline_fields.tx_event, inline_fields.power_sharing_online);
+    }
+    if (water_changed) {
+        __android_log_print(ANDROID_LOG_INFO, kLogTag,
+                            "USB-C water state: battery_event=0x%x",
+                            inline_fields.battery_event);
     }
 
     AParcel* out_cb = nullptr;
@@ -279,7 +302,7 @@ binder_status_t query_and_push_health(bool only_if_changed) {
     if (st == STATUS_OK) st = AParcel_writeBool(out_cb, inline_fields.power_sharing_online != 0);
     if (st == STATUS_OK) st = AParcel_writeBool(out_cb, false);
     if (st == STATUS_OK) st = AParcel_writeInt32(out_cb, 0);
-    if (st == STATUS_OK) st = AParcel_writeInt32(out_cb, 0);
+    if (st == STATUS_OK) st = AParcel_writeInt32(out_cb, inline_fields.battery_event);
     if (st == STATUS_OK) st = AParcel_writeInt32(out_cb, 0);
     if (st == STATUS_OK) st = AParcel_writeBool(out_cb, false);
     if (st == STATUS_OK) st = AParcel_writeInt32(out_cb, inline_fields.tx_event);

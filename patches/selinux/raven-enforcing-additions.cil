@@ -399,3 +399,8 @@
 (allow system_server sysfs_wlc (file (read write open getattr)))
 (allow hal_health_default sysfs_wlc (dir (search read open getattr)))
 (allow hal_health_default sysfs_wlc (file (read open getattr)))
+
+;; Battery Information (cycle count & manufacture date in /efs/FactoryApp tmpfs)
+(allow init efs_file (dir (mounton)))
+(allow system_app efs_file (dir (read open getattr search)))
+(allow system_app efs_file (file (read open getattr)))

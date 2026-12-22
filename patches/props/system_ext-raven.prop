@@ -4,3 +4,5 @@ persist.radio.multisim.config=dsds
 logd.logpersistd.enable=true
 # Raven: prevent KnoxGuard30 Utils.getStringSystemProperty("ro.boot.kg.bit") 5x100ms sleep on every OemUnlockPreferenceController check
 ro.boot.kg.bit=00
+# Raven: expose EUR region metadata so Settings -> Battery information shows cycle count, health %, and manufacture date
+persist.sys.omc_path=/system_ext/etc

@@ -14,16 +14,16 @@ ROOT = Path(__file__).resolve().parents[1]
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--device', default='/dev/sda')
-    parser.add_argument('--read-mbps', type=int, default=80)
-    parser.add_argument('--write-mbps', type=int, default=70)
+    parser.add_argument('--read-mbps', type=int, default=320)
+    parser.add_argument('--write-mbps', type=int, default=120)
     parser.add_argument('--name', default='build')
     parser.add_argument('command', nargs=argparse.REMAINDER)
     args = parser.parse_args()
     command = args.command[1:] if args.command[:1] == ['--'] else args.command
     if not command or min(args.read_mbps, args.write_mbps) < 1:
         parser.error('Provide a command and positive bandwidth limits')
-    if args.read_mbps > 80 or args.write_mbps > 70:
-        parser.error('Exceeds current project policy (aggregate read 80 MB/s, write 70 MB/s)')
+    if args.read_mbps > 350 or args.write_mbps > 120:
+        parser.error('Exceeds current project policy (aggregate read 320 MB/s, write 120 MB/s)')
     if not re.fullmatch('[a-z0-9-]+', args.name):
         parser.error('Task name must contain lowercase letters, digits and hyphens')
     read_bytes, write_bytes = args.read_mbps * 1000000, args.write_mbps * 1000000
@@ -37,8 +37,8 @@ def main():
         sys.stderr.buffer.write(setup.stderr)
         return setup.returncode
     subprocess.run(['systemctl', '--user', 'set-property', '--runtime', 'ravenbuild.slice',
-                    f'IOReadBandwidthMax={args.device} 80000000',
-                    f'IOWriteBandwidthMax={args.device} 70000000', 'IOAccounting=yes'], check=True)
+                    f'IOReadBandwidthMax={args.device} 320000000',
+                    f'IOWriteBandwidthMax={args.device} 120000000', 'IOAccounting=yes'], check=True)
     launch = ['systemd-run', '--user', '--wait', '--pipe', '--collect', '--unit=' + unit,
               '--slice=ravenbuild.slice',
               '--working-directory=' + str(ROOT),
