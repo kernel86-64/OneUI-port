@@ -31,16 +31,16 @@ BUF_SIZE = 4 * 1024 * 1024
 
 DYNAMIC_PARTITIONS = {
     "system": ROOT / "out/repacked/system-raven-slim-enforcing-v14.img",
-    "system_ext": ROOT / "out/repacked/system_ext-raven-shannon-v35.img",
+    "system_ext": ROOT / "out/repacked/system_ext-raven-shannon-v36.img",
     "product": ROOT / "out/repacked/product-raven-slim-v7.img",
-    "vendor": ROOT / "out/vendor/raven-bootstrap-v13.img",
+    "vendor": ROOT / "out/vendor/raven-bootstrap-v15.img",
     "vendor_dlkm": ROOT / "inputs/google/raven-CP3A.261005.002.A1/vendor_dlkm.img",
 }
 
 BOOT_IMAGES = {
-    "vendor_boot": ROOT / "out/boot/raven-vendor_boot-lineage-recovery-v2.img",
-    "boot": ROOT / "inputs/google/raven-CP3A.261005.002.A1/boot.img",
-    "dtbo": ROOT / "inputs/google/raven-CP3A.261005.002.A1/dtbo.img",
+    "vendor_boot": ROOT / "out/boot/raven-vendor_boot-haru86hm-rel6.img",
+    "boot": ROOT / "out/boot/raven-boot-haru86hm-rel6.img",
+    "dtbo": ROOT / "out/boot/raven-dtbo-haru86hm-rel6.img",
     "vbmeta": ROOT / "out/boot/raven-vbmeta-debug-v1.img",
 }
 
