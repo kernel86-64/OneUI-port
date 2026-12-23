@@ -33,7 +33,7 @@ DYNAMIC_PARTITIONS = {
     "system": ROOT / "out/repacked/system-raven-slim-enforcing-v14.img",
     "system_ext": ROOT / "out/repacked/system_ext-raven-shannon-v36.img",
     "product": ROOT / "out/repacked/product-raven-slim-v7.img",
-    "vendor": ROOT / "out/vendor/raven-bootstrap-v15.img",
+    "vendor": ROOT / "out/vendor/raven-bootstrap-v17.img",
     "vendor_dlkm": ROOT / "inputs/google/raven-CP3A.261005.002.A1/vendor_dlkm.img",
 }
 
