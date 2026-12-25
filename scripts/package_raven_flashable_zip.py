@@ -31,7 +31,7 @@ BUF_SIZE = 4 * 1024 * 1024
 
 DYNAMIC_PARTITIONS = {
     "system": ROOT / "out/repacked/system-raven-slim-enforcing-v14.img",
-    "system_ext": ROOT / "out/repacked/system_ext-raven-shannon-v36.img",
+    "system_ext": ROOT / "out/repacked/system_ext-raven-shannon-v37.img",
     "product": ROOT / "out/repacked/product-raven-slim-v7.img",
     "vendor": ROOT / "out/vendor/raven-bootstrap-v17.img",
     "vendor_dlkm": ROOT / "inputs/google/raven-CP3A.261005.002.A1/vendor_dlkm.img",
@@ -105,21 +105,52 @@ fi
 BYNAME="/dev/block/by-name"
 [ -e "$BYNAME/super" ] || abort "Missing $BYNAME/super"
 
-ui_print "Flashing super partition (streaming gzip chunks)..."
+ERRF="/tmp/raven_flash.err"
+rm -f "$ERRF"
+
 CHUNKS="__CHUNK_LIST__"
-(
-    for c in $CHUNKS; do
-        unzip -p "$ZIPFILE" "images/$c" | gunzip -c || exit 1
-    done
-) | dd of="$BYNAME/super" bs=4194304 || abort "Failed writing super"
+TOTAL_CHUNKS=0
+for c in $CHUNKS; do
+    TOTAL_CHUNKS=$((TOTAL_CHUNKS + 1))
+done
+
+ui_print "Flashing super partition ($TOTAL_CHUNKS chunks)..."
+IDX=0
+SEEK_BLKS=0
+for c in $CHUNKS; do
+    IDX=$((IDX + 1))
+    ui_print "  [$IDX/$TOTAL_CHUNKS] $c..."
+    rm -f "$ERRF"
+    (
+        unzip -p "$ZIPFILE" "images/$c" || { echo "unzip:$c" > "$ERRF"; exit 1; }
+    ) | (
+        gunzip -c || { echo "gunzip:$c" > "$ERRF"; exit 1; }
+    ) | dd of="$BYNAME/super" bs=4194304 seek="$SEEK_BLKS" conv=notrunc || abort "dd failed on $c"
+    if [ -f "$ERRF" ]; then
+        REASON="$(cat "$ERRF")"
+        rm -f "$ERRF"
+        abort "Corrupted ZIP or read error ($REASON). Verify SHA256SUMS.txt before sideloading!"
+    fi
+    # Each non-final chunk is exactly 512 MiB = 128 * 4 MiB blocks
+    SEEK_BLKS=$((SEEK_BLKS + 128))
+done
 
 for part in vendor_boot boot dtbo vbmeta; do
     TARGET="$BYNAME/${part}${SLOT}"
     [ -e "$TARGET" ] || abort "Missing $TARGET"
     ui_print "Flashing ${part}${SLOT}..."
-    unzip -p "$ZIPFILE" "images/${part}.img" | dd of="$TARGET" bs=1048576 || abort "Failed writing ${part}${SLOT}"
+    rm -f "$ERRF"
+    (
+        unzip -p "$ZIPFILE" "images/${part}.img" || { echo "unzip:${part}.img" > "$ERRF"; exit 1; }
+    ) | dd of="$TARGET" bs=1048576 || abort "dd failed on ${part}${SLOT}"
+    if [ -f "$ERRF" ]; then
+        REASON="$(cat "$ERRF")"
+        rm -f "$ERRF"
+        abort "Corrupted ZIP or read error ($REASON). Verify SHA256SUMS.txt before sideloading!"
+    fi
 done
 
+rm -f "$ERRF"
 sync
 ui_print "Done! If installing cleanly over another ROM, Format Data before rebooting."
 exit 0
